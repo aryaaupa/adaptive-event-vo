@@ -1,6 +1,6 @@
 # Six-week implementation tracker
 
-**8 / 24 tasks complete (33% rounded).** Weeks 1 and 2 are implemented and have reproducible outputs. Weeks are milestones rather than guaranteed deadlines; VO may require additional time.
+**20 / 24 implementation tasks complete (83% rounded).** Weeks 1–5 have functioning code, tests and reproducible evidence. The research hypothesis is not established: real-data VO is fragmented, and low-coverage fragment errors do not demonstrate preserved whole-clip accuracy. Week 6 remains open.
 
 ## Week 1 — Dataset ingestion and event visualization · 4/4
 
@@ -20,34 +20,40 @@
 
 **Deliverable:** one command that runs a fixed-window motion baseline; flow validation is kept distinct from VO validation.
 
-**Evidence:** [Week 2 reproduction and limitations](week2.md), four known-translation checks, three explicit failure cases, fractional-warp unit validation and a real `shapes_rotation` development clip with equal event workloads across all three durations. Distortion correction and pose estimation remain Week 4 work.
+**Evidence:** [Week 2 reproduction and limitations](week2.md), four known-translation checks, three explicit failure cases, fractional-warp unit validation and a real `shapes_rotation` development clip with equal event workloads across all three durations. The original Week 2 artifacts retain their image-motion-only scope; current geometry is documented in Week 4.
 
-## Week 3 — Adaptive event processing · 0/4
+## Week 3 — Adaptive event processing · 4/4
 
-- [ ] Implement causal event-rate and past-motion activity estimation.
-- [ ] Implement the bounded, smoothed controller with startup and missing-flow fallbacks.
-- [ ] Test causality, sparse windows, rate changes, bounds and stability.
-- [ ] Compare fixed-count, density-only, motion-only and combined schedules with actual workload counters.
+- [x] Implement causal event-rate and past-motion activity estimation.
+- [x] Implement the bounded, smoothed controller with startup and missing-flow fallbacks.
+- [x] Test causality, sparse windows, rate changes, bounds and stability.
+- [x] Compare fixed-count, density-only, motion-only and combined schedules with actual workload counters.
 
 **Deliverable:** a controller study with frozen configurations, causal logs, and no trajectory claims before Week 4 validation.
 
-## Week 4 — Visual odometry pipeline · 0/4
+**Evidence:** [Week 3](week3.md), development ablations, exact processed-event counters and future-input invariance tests.
 
-- [ ] Validate calibration, distortion correction, time synchronization and coordinate conventions.
-- [ ] Estimate relative camera poses from verified correspondences with degeneracy handling.
-- [ ] Integrate timestamped trajectories and record tracking loss and reinitialization.
-- [ ] Validate ATE/RPE, global scale alignment and ground-truth association against known transformations.
+## Week 4 — Visual odometry pipeline · 4/4
+
+- [x] Validate the supplied calibration/clock contract, distortion correction and coordinate conventions.
+- [x] Estimate relative camera poses from verified correspondences with degeneracy handling.
+- [x] Maintain timestamped map-based trajectories and record tracking loss and independent reinitialization.
+- [x] Validate ATE/RPE, global scale alignment and ground-truth association against known transformations.
 
 **Deliverable:** a traceable estimated-versus-ground-truth trajectory on a documented real sequence, with scale/coverage limitations disclosed.
 
-## Week 5 — Experiments and benchmarking · 0/4
+**Evidence:** [Week 4](week4.md), landmark/PnP scale tests, idealized rendered-motion validation and real primary-segment trajectory figures. This is a working baseline with limited real-data tracking coverage, not validated full-trajectory robustness or physical sensor calibration.
 
-- [ ] Freeze development/test splits, configurations and the common evaluation protocol.
-- [ ] Run all five baseline/adaptive policies on the same held-out intervals.
-- [ ] Measure latency, delay, total compute, event workload, memory and tracking coverage with repeated timing.
-- [ ] Publish per-sequence results, ablations, failures and an accuracy–computation trade-off figure.
+## Week 5 — Experiments and benchmarking · 4/4
+
+- [x] Freeze the final development/test splits, configurations and common evaluation protocol.
+- [x] Run all five baseline/adaptive policies on the same test intervals.
+- [x] Measure processing time, replay delay, total compute, event workload, worker memory and tracking coverage with repeated timing.
+- [x] Publish per-sequence results, ablations, failures and an accuracy–computation figure with a coverage gate.
 
 **Deliverable:** reproducible evidence that supports or rejects the controller hypothesis.
+
+**Evidence:** [Week 5](week5.md), two test sequences, three timing repetitions per policy, all seven methods, primary-segment coverage and complete failure counts. Current outcomes do not establish an adaptive advantage; the exploratory/debugging history and limits are disclosed.
 
 ## Week 6 — Research presentation and release · 0/4
 

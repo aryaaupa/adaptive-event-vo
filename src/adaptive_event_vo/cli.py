@@ -40,6 +40,20 @@ def _parser() -> argparse.ArgumentParser:
     validation.add_argument("--output-dir", type=Path, default=Path("outputs/flow_validation"))
     motion_demo = commands.add_parser("motion-demo", help="run the baseline on a seeded known-translation event fixture")
     motion_demo.add_argument("--output-dir", type=Path, default=Path("outputs/motion_demo"))
+    for name in ("benchmark", "adaptive-study"):
+        command = commands.add_parser(name, help="compare policies using a frozen protocol and isolated workers")
+        command.add_argument("--protocol", type=Path, default=Path("configs/research_protocol.json"))
+        command.add_argument("--data-dir", type=Path, default=Path("data/research"))
+        command.add_argument("--output-dir", type=Path, default=Path("outputs/research") / name)
+        if name == "benchmark":
+            command.add_argument("--split", choices=("development", "test"), default="test")
+    run_vo = commands.add_parser("run-vo", help="run calibrated, segmented VO with one window policy")
+    run_vo.add_argument("--clip-dir", type=Path, required=True)
+    run_vo.add_argument("--method", default="adaptive")
+    run_vo.add_argument("--protocol", type=Path, default=Path("configs/research_protocol.json"))
+    run_vo.add_argument("--output-dir", type=Path, default=Path("outputs/vo"))
+    research_validation = commands.add_parser("validate-research", help="check known 3D motion, degeneracy, scale and trajectory metrics")
+    research_validation.add_argument("--output-dir", type=Path, default=Path("outputs/research_validation"))
     for command in (demo, view):
         command.add_argument("--start-ms", type=float, default=0, help="start of four adjacent accumulation windows (default: 0)")
         command.add_argument("--window-ms", type=float, default=100, help="duration of each accumulation window (default: 100)")
@@ -50,6 +64,20 @@ def main(argv: list[str] | None = None) -> int:
     parser = _parser()
     args = parser.parse_args(argv)
     try:
+        if args.command in ("benchmark", "adaptive-study"):
+            from .evaluation.benchmark import run_benchmark
+            run_benchmark(args.protocol, args.data_dir, args.output_dir, split="development" if args.command == "adaptive-study" else args.split)
+            return 0
+        if args.command == "run-vo":
+            from .evaluation.benchmark import run_worker
+            result = run_worker(args.clip_dir, args.method, args.protocol, args.output_dir)
+            print(json.dumps({"method": args.method, "evaluation": result["evaluation"]}, indent=2))
+            return 0
+        if args.command == "validate-research":
+            from .evaluation.research_validation import validate_research
+            result = validate_research(args.output_dir)
+            print(f"Known research geometry/metrics: {'PASS' if result['passed'] else 'FAIL'}")
+            return 0 if result["passed"] else 1
         if args.command in ("baseline", "validate-flow", "motion-demo"):
             return _motion_command(args, argv)
         if not np.isfinite(args.start_ms) or args.start_ms < 0:

@@ -35,6 +35,6 @@ def environment() -> dict:
         distribution_version = None
     return {"python": platform.python_version(), "platform": platform.platform(), "cpu": cpu,
             "logical_cpu_count": os.cpu_count(), "numpy": np.__version__, "opencv": cv2.__version__,
-            "opencv_python_headless": distribution_version, "matplotlib": matplotlib.__version__,
+            "opencv_python_headless": distribution_version, "matplotlib": matplotlib.__version__, "scipy": version("scipy"),
             "opencv_threads": cv2.getNumThreads(), "opencl_enabled": bool(cv2.ocl.useOpenCL()),
             "adaptive_event_vo": __version__, "implementation_sha256": digest.hexdigest()}

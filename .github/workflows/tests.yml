@@ -18,3 +18,4 @@ jobs:
       - run: adaptive-event-vo demo --output-dir outputs/ci
       - run: adaptive-event-vo validate-flow --output-dir outputs/flow-validation
       - run: adaptive-event-vo motion-demo --output-dir outputs/motion-demo
+      - run: adaptive-event-vo validate-research --output-dir outputs/research-validation

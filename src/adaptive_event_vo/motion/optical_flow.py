@@ -73,7 +73,7 @@ def tracking_frame(events: EventStream, window: TimeWindow, config: FlowConfig) 
     return cv2.GaussianBlur(image, (0, 0), config.blur_sigma_px)
 
 
-def estimate_flow(previous: np.ndarray, current: np.ndarray, *, dt_s: float, config: FlowConfig = FlowConfig()) -> FlowResult:
+def estimate_flow(previous: np.ndarray, current: np.ndarray, *, dt_s: float, config: FlowConfig = FlowConfig(), points_xy: np.ndarray | None = None) -> FlowResult:
     """Redetect corners in each source frame, track forward and verify backward.
 
     Accepted tracks require both LK statuses, finite in-image endpoints, adequate
@@ -98,7 +98,13 @@ def estimate_flow(previous: np.ndarray, current: np.ndarray, *, dt_s: float, con
         return empty("image_too_small")
     mask = np.zeros_like(previous)
     mask[border:-border, border:-border] = 255
-    points = cv2.goodFeaturesToTrack(previous, config.max_corners, config.quality_level, config.min_distance_px, mask=mask, blockSize=config.block_size)
+    if points_xy is None:
+        points = cv2.goodFeaturesToTrack(previous, config.max_corners, config.quality_level, config.min_distance_px, mask=mask, blockSize=config.block_size)
+    else:
+        points_xy = np.asarray(points_xy, dtype=np.float32)
+        if points_xy.ndim != 2 or points_xy.shape[1] != 2 or not np.all(np.isfinite(points_xy)):
+            raise ValueError("supplied feature coordinates must be finite N by 2")
+        points = np.ascontiguousarray(points_xy.reshape(-1, 1, 2)) if len(points_xy) else None
     if points is None:
         return empty("no_features")
     options = dict(winSize=(config.lk_window_px, config.lk_window_px), maxLevel=config.pyramid_levels,
@@ -114,9 +120,14 @@ def estimate_flow(previous: np.ndarray, current: np.ndarray, *, dt_s: float, con
         if len(candidates):
             backward, backward_status, backward_error = cv2.calcOpticalFlowPyrLK(current, previous, forward[candidates], None, **options)
             if backward is not None:
-                fb_error[candidates] = np.linalg.norm(backward.reshape(-1, 2) - source[candidates], axis=1)
-                lk_error[candidates] = np.maximum(forward_error.ravel()[candidates], backward_error.ravel())
-                valid[candidates] = backward_status.ravel().astype(bool)
+                # OpenCV leaves error/coordinate slots undefined on failed LK
+                # tracks. Read only successful backward slots, then apply the
+                # finite-value checks below; lost points keep infinite errors.
+                good = backward_status.ravel().astype(bool) & np.isfinite(backward.reshape(-1, 2)).all(axis=1)
+                ids = candidates[good]
+                fb_error[ids] = np.linalg.norm(backward.reshape(-1, 2)[good] - source[ids], axis=1)
+                lk_error[ids] = np.maximum(forward_error.ravel()[ids], backward_error.ravel()[good])
+                valid[ids] = True
     height, width = previous.shape
     valid &= np.isfinite(target).all(axis=1) & np.isfinite(fb_error) & np.isfinite(lk_error)
     valid &= (target[:, 0] >= border) & (target[:, 0] < width - border) & (target[:, 1] >= border) & (target[:, 1] < height - border)

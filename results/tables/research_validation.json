@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "experiment": "known_geometry_and_trajectory_metrics",
+  "seed": 23,
+  "real_sensor_accuracy_measured": false,
+  "environment": {
+    "python": "3.12.14",
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "cpu": "AMD EPYC 9V74 80-Core Processor",
+    "logical_cpu_count": 3,
+    "numpy": "2.3.5",
+    "opencv": "4.14.0",
+    "opencv_python_headless": "4.14.0.94",
+    "matplotlib": "3.10.8",
+    "scipy": "1.17.0",
+    "opencv_threads": 1,
+    "opencl_enabled": false,
+    "adaptive_event_vo": "0.5.0",
+    "implementation_sha256": "c36978ab4bf1c3f88a33e22793cc1cac51171b03e08e381c80da8644956dead2"
+  },
+  "cases": [
+    {
+      "case": "two_view_translation_direction",
+      "status": "initialized",
+      "passed": true
+    },
+    {
+      "case": "landmark_scale_preserved_by_pnp",
+      "center_error_arbitrary_units": 1.8237949446887417e-07,
+      "passed": true
+    },
+    {
+      "case": "pure_rotation_does_not_initialize_translation",
+      "status": "degenerate_or_low_parallax",
+      "passed": true
+    },
+    {
+      "case": "known_global_sim3_zero_ate_and_rpe",
+      "ate_rmse_m": 5.798418180429378e-16,
+      "rpe_translation_rmse_m": 5.543915104351554e-16,
+      "passed": true
+    },
+    {
+      "case": "rendered_3d_flow_to_mapped_trajectory",
+      "pose_samples": 15,
+      "ate_rmse_m": 0.017108756400608847,
+      "passed": true
+    }
+  ],
+  "passed": true
+}

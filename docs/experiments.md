@@ -26,9 +26,9 @@ For a version-matched reference run, use Python 3.12 and install `numpy==2.3.5` 
 
 On a restricted host with an unwritable home directory, set `MPLCONFIGDIR` and `XDG_CACHE_HOME` to writable locations before running plots, for example `/tmp/adaptive-event-vo-mpl` and `/tmp/adaptive-event-vo-cache`. On ordinary installations no extra environment configuration is required.
 
-## Planned VO benchmark
+## Implemented Weeks 3–5 study
 
-A real-sequence **image-motion** baseline is available; no trajectory result or adaptive comparison is available yet. See [Week 2 reproduction](week2.md) for the real DAVIS clip, controlled synthetic displacement checks, timing scope and recorded evidence. The protocol below remains the planned VO experiment.
+The adaptive controller, calibrated mapped VO and small real-sequence comparison are now implemented. See [Week 3](week3.md), [Week 4](week4.md) and [Week 5](week5.md) for the actual equations, geometry, commands, timing boundaries, source/implementation hashes and limitations. Original Week 1–2 artifacts preserve their historical scope. The broader protocol below remains the target for a stronger publication-oriented study.
 
 ### Comparison and tuning
 

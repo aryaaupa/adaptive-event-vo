@@ -1,0 +1,1188 @@
+{
+  "schema_version": 1,
+  "split": "development",
+  "protocol_sha256": "5a6a07876bc54449f8b1c896e542cdaba55b328d57185d986662897d62dad412",
+  "protocol": {
+    "protocol_version": 1,
+    "description": "Frozen small-sequence development/test comparison; no claim of a full-dataset benchmark",
+    "seed": 7,
+    "repetitions": 3,
+    "warmup_windows": 3,
+    "methods": [
+      "fixed_10ms",
+      "fixed_25ms",
+      "fixed_50ms",
+      "fixed_count",
+      "density_only",
+      "motion_only",
+      "adaptive"
+    ],
+    "development": [
+      {
+        "id": "shapes_rotation_dev",
+        "sequence": "shapes_rotation",
+        "start_s": 5,
+        "duration_s": 2
+      }
+    ],
+    "test": [
+      {
+        "id": "boxes_translation_test",
+        "sequence": "boxes_translation",
+        "start_s": 5,
+        "duration_s": 4
+      },
+      {
+        "id": "boxes_6dof_test",
+        "sequence": "boxes_6dof",
+        "start_s": 5,
+        "duration_s": 4
+      }
+    ],
+    "controller": {
+      "min_s": 0.005,
+      "max_s": 0.05,
+      "initial_s": 0.025,
+      "target_events": 5000,
+      "reference_speed_px_s": 150,
+      "motion_weight": 1,
+      "alpha": 0.5,
+      "rate_gamma": 0.3,
+      "max_step_factor": 2
+    },
+    "flow": {
+      "max_corners": 300,
+      "quality_level": 0.01,
+      "min_distance_px": 5.0,
+      "block_size": 7,
+      "lk_window_px": 21,
+      "pyramid_levels": 3,
+      "fb_threshold_px": 1.0,
+      "max_lk_error": 30.0,
+      "min_eigenvalue": 0.0001,
+      "min_tracks": 8,
+      "count_clip": 4,
+      "blur_sigma_px": 0.8
+    },
+    "odometry": {
+      "min_bootstrap_tracks": 20,
+      "min_bootstrap_fraction": 0.5,
+      "min_pnp_inliers": 12,
+      "min_pnp_fraction": 0.4,
+      "min_parallax_deg": 0.75,
+      "reprojection_px": 2.0,
+      "bootstrap_timeout_s": 1.0,
+      "keyframe_period_s": 0.15,
+      "max_landmarks": 300,
+      "ransac_iterations": 150
+    },
+    "evaluation": {
+      "gt_max_gap_s": 0.05,
+      "pose_max_gap_s": 0.1,
+      "rpe_lag_s": 0.2,
+      "rpe_grid_s": 0.02
+    },
+    "primary_segment_rule": "longest temporal span; earliest on ties; independent of accuracy",
+    "minimum_primary_time_coverage_for_tradeoff": 0.7
+  },
+  "environment": {
+    "python": "3.12.14",
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "cpu": "AMD EPYC 9V74 80-Core Processor",
+    "logical_cpu_count": 3,
+    "numpy": "2.3.5",
+    "opencv": "4.14.0",
+    "opencv_python_headless": "4.14.0.94",
+    "matplotlib": "3.10.8",
+    "scipy": "1.17.0",
+    "opencv_threads": 1,
+    "opencl_enabled": false,
+    "adaptive_event_vo": "0.5.0",
+    "implementation_sha256": "c36978ab4bf1c3f88a33e22793cc1cac51171b03e08e381c80da8644956dead2"
+  },
+  "input_provenance": {
+    "shapes_rotation_dev": {
+      "schema_version": 2,
+      "dataset": "UZH Event-Camera Dataset and Simulator",
+      "sequence": "shapes_rotation",
+      "dataset_url": "https://rpg.ifi.uzh.ch/davis_data.html",
+      "archive_url": "https://rpg.ifi.uzh.ch/datasets/davis/shapes_rotation.zip",
+      "citation": "Mueggler et al., The Event-Camera Dataset and Simulator, IJRR 36(2), 142\u2013149, 2017",
+      "license": "CC BY-NC-SA 3.0",
+      "license_url": "https://creativecommons.org/licenses/by-nc-sa/3.0/",
+      "archive_sha256": "56aade6bf53dcf73e8fe40905ccac8385cd7606bc9a85103bf2c9f9045117551",
+      "events_sha256": "43f53a28bf8a32551ab5912e61ac6ac3300e0a5cb81b9d89bb70c42b03636b60",
+      "events_file": "events.npz",
+      "width": 240,
+      "height": 180,
+      "timestamp_unit": "ns",
+      "event_count": 437670,
+      "source_timestamp_origin_s": "0E-9",
+      "requested_source_relative_start_s": 5.0,
+      "requested_duration_s": 2.0,
+      "first_selected_source_timestamp_s": "5.000001001",
+      "normalized_interval_end_s": 1.999998999,
+      "selection_convention": "[source_origin + start, source_origin + start + duration)",
+      "preprocessing": "bounded interval only; no sorting, denoising, event dropping or coordinate rectification",
+      "calibration": {
+        "width": 240,
+        "height": 180,
+        "fx": 199.092366542,
+        "fy": 198.82882047,
+        "cx": 132.192071378,
+        "cy": 110.712660011,
+        "distortion": [
+          -0.368436311798,
+          0.150947243557,
+          -0.000296130534385,
+          -0.000759431726241,
+          0.0
+        ],
+        "model": "pinhole_radtan",
+        "distortion_order": [
+          "k1",
+          "k2",
+          "p1",
+          "p2",
+          "k3"
+        ]
+      },
+      "calibration_applied": false,
+      "calibration_text_sha256": "ab797c55a990c03656fbddac2473d3eace2a22f87fea4ca3b0497862b50545cd",
+      "groundtruth_available": true,
+      "groundtruth_source_timestamp_bounds_s": [
+        0.021819287,
+        59.80741576
+      ],
+      "groundtruth_file": "groundtruth.txt",
+      "pose_convention": "T_world_camera; quaternion xyzw",
+      "groundtruth_sha256": "bb62c320a51c1be412e17065eb86cfffa9041841290d439c23e447f1991aabdb",
+      "groundtruth_used_for_evaluation": false
+    }
+  },
+  "runs": [
+    {
+      "schema_version": 1,
+      "method": "fixed_10ms",
+      "clip_id": "shapes_rotation_dev",
+      "calibration_applied": "distortion corrected on image bearings; PnP uses calibrated distorted pixels",
+      "pose_convention": "T_world_camera; independent monocular gauge per segment; no ground truth in estimator",
+      "processed_events_per_repetition": 437670,
+      "representations": 200,
+      "processed_events_all_repetitions": 1313010,
+      "events_dropped": 0,
+      "total_processing_ms_per_repetition": [
+        1145.5653860011807,
+        1248.460021000028,
+        1267.7153479994558
+      ],
+      "total_processing_ms_median": 1248.460021000028,
+      "total_processing_ms_min": 1145.5653860011807,
+      "total_processing_ms_max": 1267.7153479994558,
+      "processing_ms_p50": 5.710131000114416,
+      "processing_ms_p95": 9.661720149949812,
+      "wall_pass_ms_per_repetition": [
+        1167.769335999992,
+        1264.5516790000784,
+        1280.1903720001064
+      ],
+      "stage_totals_ms_per_repetition": [
+        {
+          "scheduling_ms": 3.3804150000378286,
+          "representation_ms": 97.17367500093133,
+          "motion_ms": 601.6769060001934,
+          "odometry_ms": 443.1573469992145,
+          "controller_ms": 0.1770430008036783
+        },
+        {
+          "scheduling_ms": 4.614727999751267,
+          "representation_ms": 99.73673200147459,
+          "motion_ms": 641.7086319988812,
+          "odometry_ms": 502.185851999684,
+          "controller_ms": 0.21407700023701182
+        },
+        {
+          "scheduling_ms": 4.685504000917717,
+          "representation_ms": 110.24184499933654,
+          "motion_ms": 644.7567369980334,
+          "odometry_ms": 507.8322000015305,
+          "controller_ms": 0.19906199963770632
+        }
+      ],
+      "accumulation_delay_ms_p50": 5.021000000000109,
+      "accumulation_delay_ms_p95": 9.509000999999985,
+      "replay_delay_plus_compute_ms_p95": 15.599374200016674,
+      "vo_status_counts": {
+        "bootstrap_anchor": 1,
+        "waiting_for_motion": 7,
+        "degenerate_or_low_parallax": 77,
+        "initialized": 2,
+        "tracked": 104,
+        "tracking_lost": 2,
+        "bootstrap_reset:insufficient_bootstrap_tracks": 7
+      },
+      "flow_status_counts": {
+        "initialization": 1,
+        "ok": 196,
+        "insufficient_tracks": 3
+      },
+      "tracking_losses": 2,
+      "pose_samples": 108,
+      "repeat_signatures": [
+        "f3f0978281162106650f341312ab98f7dcc55ba624d92e1ee98be51d2b79aa52",
+        "f3f0978281162106650f341312ab98f7dcc55ba624d92e1ee98be51d2b79aa52",
+        "f3f0978281162106650f341312ab98f7dcc55ba624d92e1ee98be51d2b79aa52"
+      ],
+      "repeat_geometry_and_schedule_identical": true,
+      "evaluation": {
+        "status": "ok",
+        "matched_poses": 89,
+        "unmatched_poses": 0,
+        "ate_rmse_m": 0.01576607535550321,
+        "alignment": {
+          "scale": 0.013024457033331716,
+          "rotation": [
+            [
+              0.4694405489280931,
+              -0.34100665905413674,
+              0.8144568923539331
+            ],
+            [
+              0.1154709194833649,
+              -0.890780554825899,
+              -0.43951845228355285
+            ],
+            [
+              0.8753810814586738,
+              0.30037386974368946,
+              -0.3787921601610103
+            ]
+          ],
+          "translation": [
+            4.473868758535996,
+            1.5551932796420045,
+            1.376504569048244
+          ],
+          "position_rank": 3,
+          "type": "one Sim(3) per primary segment"
+        },
+        "rpe_lag_s": 0.2,
+        "rpe_grid_s": 0.02,
+        "rpe_pairs": 35,
+        "rpe_candidate_pairs": 35,
+        "rpe_translation_rmse_m": 0.022841217305979013,
+        "rpe_rotation_rmse_deg": 1.7934897371881158,
+        "gt_max_gap_s": 0.05,
+        "pose_max_gap_s": 0.1,
+        "segments": [
+          {
+            "segment": 0,
+            "pose_count": 89,
+            "start_s": 0.005,
+            "end_s": 0.905,
+            "span_s": 0.9,
+            "supported_time_s": 0.9
+          },
+          {
+            "segment": 1,
+            "pose_count": 19,
+            "start_s": 1.605,
+            "end_s": 1.835,
+            "span_s": 0.22999999999999998,
+            "supported_time_s": 0.22999999999999998
+          }
+        ],
+        "primary_segment": 0,
+        "primary_time_coverage": 0.45000022522511274,
+        "all_segment_time_coverage": 0.5650002827826415,
+        "primary_segment_selection": "longest temporal span, earliest on ties; no error-based selection",
+        "metric_scope": "one primary segment; independently initialized segments are never stitched or separately aligned into a whole-clip score"
+      },
+      "timing_scope": "online scheduling+count image+common image flow+mapped VO+controller; excludes loading, warmup, metrics, diagnostics/export/plotting and accumulation wait",
+      "delay_scope": "event replay waiting time plus measured per-window compute, excluding I/O; not hardware capture-to-output latency",
+      "energy_measured": false,
+      "worker_peak_rss_mib": 114.92578125,
+      "memory_scope": "whole isolated worker: imports, input, warmup, estimation, evaluation and trace aggregation; excludes parent plots"
+    },
+    {
+      "schema_version": 1,
+      "method": "fixed_25ms",
+      "clip_id": "shapes_rotation_dev",
+      "calibration_applied": "distortion corrected on image bearings; PnP uses calibrated distorted pixels",
+      "pose_convention": "T_world_camera; independent monocular gauge per segment; no ground truth in estimator",
+      "processed_events_per_repetition": 437670,
+      "representations": 80,
+      "processed_events_all_repetitions": 1313010,
+      "events_dropped": 0,
+      "total_processing_ms_per_repetition": [
+        550.1812550000977,
+        538.1660009993539,
+        590.0160500000311
+      ],
+      "total_processing_ms_median": 550.1812550000977,
+      "total_processing_ms_min": 538.1660009993539,
+      "total_processing_ms_max": 590.0160500000311,
+      "processing_ms_p50": 6.293664999930115,
+      "processing_ms_p95": 11.446943600014945,
+      "wall_pass_ms_per_repetition": [
+        567.2068119999949,
+        543.1087070001013,
+        594.9747419999767
+      ],
+      "stage_totals_ms_per_repetition": [
+        {
+          "scheduling_ms": 1.4350129999911587,
+          "representation_ms": 48.248025999555466,
+          "motion_ms": 275.1711600001272,
+          "odometry_ms": 225.246546000335,
+          "controller_ms": 0.08051000008890696
+        },
+        {
+          "scheduling_ms": 1.6575430001921632,
+          "representation_ms": 48.65081100047064,
+          "motion_ms": 268.18589199979215,
+          "odometry_ms": 219.547694998937,
+          "controller_ms": 0.12405999996190076
+        },
+        {
+          "scheduling_ms": 1.6320729996550654,
+          "representation_ms": 47.48881900013657,
+          "motion_ms": 304.909093999413,
+          "odometry_ms": 235.90278100141404,
+          "controller_ms": 0.08328299941240402
+        }
+      ],
+      "accumulation_delay_ms_p50": 12.469999999999981,
+      "accumulation_delay_ms_p95": 23.73700000000012,
+      "replay_delay_plus_compute_ms_p95": 31.041688250052133,
+      "vo_status_counts": {
+        "bootstrap_anchor": 1,
+        "degenerate_or_low_parallax": 34,
+        "initialized": 3,
+        "tracked": 34,
+        "tracking_lost": 3,
+        "bootstrap_reset:insufficient_bootstrap_tracks": 3,
+        "waiting_for_motion": 2
+      },
+      "flow_status_counts": {
+        "initialization": 1,
+        "ok": 76,
+        "insufficient_tracks": 3
+      },
+      "tracking_losses": 3,
+      "pose_samples": 40,
+      "repeat_signatures": [
+        "c3392af50e1d03368146a43fcae96c94a6453ba1302c45ee96419a65a140751f",
+        "c3392af50e1d03368146a43fcae96c94a6453ba1302c45ee96419a65a140751f",
+        "c3392af50e1d03368146a43fcae96c94a6453ba1302c45ee96419a65a140751f"
+      ],
+      "repeat_geometry_and_schedule_identical": true,
+      "evaluation": {
+        "status": "ok",
+        "matched_poses": 23,
+        "unmatched_poses": 0,
+        "ate_rmse_m": 0.014425630811302777,
+        "alignment": {
+          "scale": 0.024645648959504534,
+          "rotation": [
+            [
+              -0.10042524855624264,
+              0.07120256059374774,
+              0.9923935533936676
+            ],
+            [
+              -0.5493336546883103,
+              0.8276556130088306,
+              -0.11497270146326556
+            ],
+            [
+              -0.829546445522613,
+              -0.5567013396964935,
+              -0.04400355782125176
+            ]
+          ],
+          "translation": [
+            4.48176355859918,
+            1.5506386703151764,
+            1.3907004652102966
+          ],
+          "position_rank": 3,
+          "type": "one Sim(3) per primary segment"
+        },
+        "rpe_lag_s": 0.2,
+        "rpe_grid_s": 0.02,
+        "rpe_pairs": 16,
+        "rpe_candidate_pairs": 30,
+        "rpe_translation_rmse_m": 0.021575264573411374,
+        "rpe_rotation_rmse_deg": 1.8329941847925644,
+        "gt_max_gap_s": 0.05,
+        "pose_max_gap_s": 0.1,
+        "segments": [
+          {
+            "segment": 0,
+            "pose_count": 23,
+            "start_s": 0.0125,
+            "end_s": 0.8125,
+            "span_s": 0.8,
+            "supported_time_s": 0.525
+          },
+          {
+            "segment": 1,
+            "pose_count": 7,
+            "start_s": 0.8374999999999999,
+            "end_s": 1.0875,
+            "span_s": 0.25,
+            "supported_time_s": 0.125
+          },
+          {
+            "segment": 2,
+            "pose_count": 10,
+            "start_s": 1.4875,
+            "end_s": 1.8375,
+            "span_s": 0.34999999999999987,
+            "supported_time_s": 0.19999999999999996
+          }
+        ],
+        "primary_segment": 0,
+        "primary_time_coverage": 0.2625001313813158,
+        "all_segment_time_coverage": 0.42500021271260646,
+        "primary_segment_selection": "longest temporal span, earliest on ties; no error-based selection",
+        "metric_scope": "one primary segment; independently initialized segments are never stitched or separately aligned into a whole-clip score"
+      },
+      "timing_scope": "online scheduling+count image+common image flow+mapped VO+controller; excludes loading, warmup, metrics, diagnostics/export/plotting and accumulation wait",
+      "delay_scope": "event replay waiting time plus measured per-window compute, excluding I/O; not hardware capture-to-output latency",
+      "energy_measured": false,
+      "worker_peak_rss_mib": 114.765625,
+      "memory_scope": "whole isolated worker: imports, input, warmup, estimation, evaluation and trace aggregation; excludes parent plots"
+    },
+    {
+      "schema_version": 1,
+      "method": "fixed_50ms",
+      "clip_id": "shapes_rotation_dev",
+      "calibration_applied": "distortion corrected on image bearings; PnP uses calibrated distorted pixels",
+      "pose_convention": "T_world_camera; independent monocular gauge per segment; no ground truth in estimator",
+      "processed_events_per_repetition": 437670,
+      "representations": 40,
+      "processed_events_all_repetitions": 1313010,
+      "events_dropped": 0,
+      "total_processing_ms_per_repetition": [
+        341.0025890002544,
+        383.11927900008413,
+        383.2443570004216
+      ],
+      "total_processing_ms_median": 383.11927900008413,
+      "total_processing_ms_min": 341.0025890002544,
+      "total_processing_ms_max": 383.2443570004216,
+      "processing_ms_p50": 8.44267000002219,
+      "processing_ms_p95": 16.00987989991153,
+      "wall_pass_ms_per_repetition": [
+        357.905958000174,
+        386.07072200011316,
+        386.18508999979895
+      ],
+      "stage_totals_ms_per_repetition": [
+        {
+          "scheduling_ms": 0.7762340005683654,
+          "representation_ms": 26.471536000371998,
+          "motion_ms": 160.4509619999135,
+          "odometry_ms": 153.25951199929477,
+          "controller_ms": 0.04434500010574993
+        },
+        {
+          "scheduling_ms": 0.9591080001882801,
+          "representation_ms": 31.3658420000138,
+          "motion_ms": 184.96275200004675,
+          "odometry_ms": 165.77927899993483,
+          "controller_ms": 0.05229799990047468
+        },
+        {
+          "scheduling_ms": 0.9523929998067615,
+          "representation_ms": 29.494049000049927,
+          "motion_ms": 179.3472739993831,
+          "odometry_ms": 173.39694000111194,
+          "controller_ms": 0.053701000069850124
+        }
+      ],
+      "accumulation_delay_ms_p50": 24.961000000000013,
+      "accumulation_delay_ms_p95": 47.48700000000006,
+      "replay_delay_plus_compute_ms_p95": 56.610169799969604,
+      "vo_status_counts": {
+        "bootstrap_anchor": 1,
+        "degenerate_or_low_parallax": 11,
+        "initialized": 3,
+        "tracked": 19,
+        "tracking_lost": 3,
+        "bootstrap_reset:insufficient_bootstrap_tracks": 3
+      },
+      "flow_status_counts": {
+        "initialization": 1,
+        "ok": 37,
+        "insufficient_tracks": 2
+      },
+      "tracking_losses": 3,
+      "pose_samples": 25,
+      "repeat_signatures": [
+        "b6a3386e4d2ea02bcd931fbde7943ff399b625b9bafb1db90b7fd7fe52ac3a1a",
+        "b6a3386e4d2ea02bcd931fbde7943ff399b625b9bafb1db90b7fd7fe52ac3a1a",
+        "b6a3386e4d2ea02bcd931fbde7943ff399b625b9bafb1db90b7fd7fe52ac3a1a"
+      ],
+      "repeat_geometry_and_schedule_identical": true,
+      "evaluation": {
+        "status": "ok",
+        "matched_poses": 11,
+        "unmatched_poses": 0,
+        "ate_rmse_m": 0.01103793277688527,
+        "alignment": {
+          "scale": 0.02978561848116342,
+          "rotation": [
+            [
+              -0.9037804677432154,
+              -0.40850846604388064,
+              -0.1276781081326423
+            ],
+            [
+              -0.22645707842612386,
+              0.2032884567718073,
+              0.9525707296437582
+            ],
+            [
+              -0.36317772199924286,
+              0.8898284309426243,
+              -0.27623777028065516
+            ]
+          ],
+          "translation": [
+            4.465036477951538,
+            1.5706102997605156,
+            1.3965048630779935
+          ],
+          "position_rank": 3,
+          "type": "one Sim(3) per primary segment"
+        },
+        "rpe_lag_s": 0.2,
+        "rpe_grid_s": 0.02,
+        "rpe_pairs": 17,
+        "rpe_candidate_pairs": 17,
+        "rpe_translation_rmse_m": 0.03672644298399642,
+        "rpe_rotation_rmse_deg": 2.245237003480349,
+        "gt_max_gap_s": 0.05,
+        "pose_max_gap_s": 0.1,
+        "segments": [
+          {
+            "segment": 0,
+            "pose_count": 8,
+            "start_s": 0.025,
+            "end_s": 0.475,
+            "span_s": 0.44999999999999996,
+            "supported_time_s": 0.3
+          },
+          {
+            "segment": 1,
+            "pose_count": 11,
+            "start_s": 0.525,
+            "end_s": 1.0750000000000002,
+            "span_s": 0.5500000000000002,
+            "supported_time_s": 0.5500000000000002
+          },
+          {
+            "segment": 2,
+            "pose_count": 6,
+            "start_s": 1.1749999999999998,
+            "end_s": 1.6749999999999998,
+            "span_s": 0.5,
+            "supported_time_s": 0.19999999999999973
+          }
+        ],
+        "primary_segment": 1,
+        "primary_time_coverage": 0.275000137637569,
+        "all_segment_time_coverage": 0.5250002627626315,
+        "primary_segment_selection": "longest temporal span, earliest on ties; no error-based selection",
+        "metric_scope": "one primary segment; independently initialized segments are never stitched or separately aligned into a whole-clip score"
+      },
+      "timing_scope": "online scheduling+count image+common image flow+mapped VO+controller; excludes loading, warmup, metrics, diagnostics/export/plotting and accumulation wait",
+      "delay_scope": "event replay waiting time plus measured per-window compute, excluding I/O; not hardware capture-to-output latency",
+      "energy_measured": false,
+      "worker_peak_rss_mib": 114.7578125,
+      "memory_scope": "whole isolated worker: imports, input, warmup, estimation, evaluation and trace aggregation; excludes parent plots"
+    },
+    {
+      "schema_version": 1,
+      "method": "fixed_count",
+      "clip_id": "shapes_rotation_dev",
+      "calibration_applied": "distortion corrected on image bearings; PnP uses calibrated distorted pixels",
+      "pose_convention": "T_world_camera; independent monocular gauge per segment; no ground truth in estimator",
+      "processed_events_per_repetition": 437670,
+      "representations": 90,
+      "processed_events_all_repetitions": 1313010,
+      "events_dropped": 0,
+      "total_processing_ms_per_repetition": [
+        563.7035780009683,
+        745.8852159993512,
+        716.5343650001432
+      ],
+      "total_processing_ms_median": 716.5343650001432,
+      "total_processing_ms_min": 563.7035780009683,
+      "total_processing_ms_max": 745.8852159993512,
+      "processing_ms_p50": 6.164229500086549,
+      "processing_ms_p95": 11.994549050109516,
+      "wall_pass_ms_per_repetition": [
+        581.3238050000109,
+        752.2449479999977,
+        722.6540340000156
+      ],
+      "stage_totals_ms_per_repetition": [
+        {
+          "scheduling_ms": 2.114456001436338,
+          "representation_ms": 51.08354199956011,
+          "motion_ms": 295.35110400047415,
+          "odometry_ms": 215.06326299845568,
+          "controller_ms": 0.09121300104197871
+        },
+        {
+          "scheduling_ms": 2.9330529989692877,
+          "representation_ms": 53.50531700173633,
+          "motion_ms": 383.04108699799144,
+          "odometry_ms": 306.2923980003234,
+          "controller_ms": 0.11336100033076946
+        },
+        {
+          "scheduling_ms": 2.4395369996454974,
+          "representation_ms": 63.010247001329844,
+          "motion_ms": 367.63168999891604,
+          "odometry_ms": 283.1817390008382,
+          "controller_ms": 0.27115199941363244
+        }
+      ],
+      "accumulation_delay_ms_p50": 9.242000999999945,
+      "accumulation_delay_ms_p95": 28.822000999999997,
+      "replay_delay_plus_compute_ms_p95": 35.42348129995165,
+      "vo_status_counts": {
+        "bootstrap_anchor": 1,
+        "degenerate_or_low_parallax": 54,
+        "initialized": 1,
+        "tracked": 32,
+        "tracking_lost": 1,
+        "bootstrap_reset:insufficient_bootstrap_tracks": 1
+      },
+      "flow_status_counts": {
+        "initialization": 1,
+        "ok": 89
+      },
+      "tracking_losses": 1,
+      "pose_samples": 34,
+      "repeat_signatures": [
+        "8ac3830ce1a9147d55016fdede3ad806ad7dcf1265316d6635ad85d7248643a4",
+        "8ac3830ce1a9147d55016fdede3ad806ad7dcf1265316d6635ad85d7248643a4",
+        "8ac3830ce1a9147d55016fdede3ad806ad7dcf1265316d6635ad85d7248643a4"
+      ],
+      "repeat_geometry_and_schedule_identical": true,
+      "evaluation": {
+        "status": "ok",
+        "matched_poses": 34,
+        "unmatched_poses": 0,
+        "ate_rmse_m": 0.010759709067650907,
+        "alignment": {
+          "scale": 0.02855336514471856,
+          "rotation": [
+            [
+              0.8303855618080389,
+              -0.5471202063466396,
+              -0.10544808461019377
+            ],
+            [
+              -0.45131294623930895,
+              -0.7714291045251594,
+              0.44856856917120935
+            ],
+            [
+              -0.3267666496103038,
+              -0.3248947775799443,
+              -0.8875060226295572
+            ]
+          ],
+          "translation": [
+            4.480334681312617,
+            1.5558623927118074,
+            1.3876773131202593
+          ],
+          "position_rank": 3,
+          "type": "one Sim(3) per primary segment"
+        },
+        "rpe_lag_s": 0.2,
+        "rpe_grid_s": 0.02,
+        "rpe_pairs": 21,
+        "rpe_candidate_pairs": 30,
+        "rpe_translation_rmse_m": 0.019000404643289164,
+        "rpe_rotation_rmse_deg": 1.6226134942216444,
+        "gt_max_gap_s": 0.05,
+        "pose_max_gap_s": 0.1,
+        "segments": [
+          {
+            "segment": 0,
+            "pose_count": 34,
+            "start_s": 0.0103744995,
+            "end_s": 0.8126719995,
+            "span_s": 0.8022975,
+            "supported_time_s": 0.6258340005
+          }
+        ],
+        "primary_segment": 0,
+        "primary_time_coverage": 0.312917156865037,
+        "all_segment_time_coverage": 0.312917156865037,
+        "primary_segment_selection": "longest temporal span, earliest on ties; no error-based selection",
+        "metric_scope": "one primary segment; independently initialized segments are never stitched or separately aligned into a whole-clip score"
+      },
+      "timing_scope": "online scheduling+count image+common image flow+mapped VO+controller; excludes loading, warmup, metrics, diagnostics/export/plotting and accumulation wait",
+      "delay_scope": "event replay waiting time plus measured per-window compute, excluding I/O; not hardware capture-to-output latency",
+      "energy_measured": false,
+      "worker_peak_rss_mib": 114.23046875,
+      "memory_scope": "whole isolated worker: imports, input, warmup, estimation, evaluation and trace aggregation; excludes parent plots"
+    },
+    {
+      "schema_version": 1,
+      "method": "density_only",
+      "clip_id": "shapes_rotation_dev",
+      "calibration_applied": "distortion corrected on image bearings; PnP uses calibrated distorted pixels",
+      "pose_convention": "T_world_camera; independent monocular gauge per segment; no ground truth in estimator",
+      "processed_events_per_repetition": 437670,
+      "representations": 85,
+      "processed_events_all_repetitions": 1313010,
+      "events_dropped": 0,
+      "total_processing_ms_per_repetition": [
+        580.2081610004279,
+        599.6781139999712,
+        670.3361330010011
+      ],
+      "total_processing_ms_median": 599.6781139999712,
+      "total_processing_ms_min": 580.2081610004279,
+      "total_processing_ms_max": 670.3361330010011,
+      "processing_ms_p50": 6.43005599999924,
+      "processing_ms_p95": 12.33313750003616,
+      "wall_pass_ms_per_repetition": [
+        596.939730000031,
+        606.3420640000459,
+        678.0455199998414
+      ],
+      "stage_totals_ms_per_repetition": [
+        {
+          "scheduling_ms": 2.0109549991502718,
+          "representation_ms": 49.174543000845006,
+          "motion_ms": 301.5978159999122,
+          "odometry_ms": 226.41227299845923,
+          "controller_ms": 1.0125740020612284
+        },
+        {
+          "scheduling_ms": 2.2510390010666015,
+          "representation_ms": 50.35264999901301,
+          "motion_ms": 310.42075299978933,
+          "odometry_ms": 235.33611600078075,
+          "controller_ms": 1.3175559993214847
+        },
+        {
+          "scheduling_ms": 2.8699550009605446,
+          "representation_ms": 66.42947199839,
+          "motion_ms": 330.91752100062877,
+          "odometry_ms": 268.29851199977384,
+          "controller_ms": 1.8206730012479966
+        }
+      ],
+      "accumulation_delay_ms_p50": 10.468900268207403,
+      "accumulation_delay_ms_p95": 29.8671575761643,
+      "replay_delay_plus_compute_ms_p95": 36.890095159888894,
+      "vo_status_counts": {
+        "bootstrap_anchor": 1,
+        "degenerate_or_low_parallax": 27,
+        "initialized": 3,
+        "tracked": 49,
+        "tracking_lost": 3,
+        "bootstrap_reset:insufficient_bootstrap_tracks": 2
+      },
+      "flow_status_counts": {
+        "initialization": 1,
+        "ok": 82,
+        "insufficient_tracks": 2
+      },
+      "tracking_losses": 3,
+      "pose_samples": 55,
+      "repeat_signatures": [
+        "06e1e58406ad0c56b477ed56fc4ba2da28cfcd41c71f180f2637ea76bd4c0c3e",
+        "06e1e58406ad0c56b477ed56fc4ba2da28cfcd41c71f180f2637ea76bd4c0c3e",
+        "06e1e58406ad0c56b477ed56fc4ba2da28cfcd41c71f180f2637ea76bd4c0c3e"
+      ],
+      "repeat_geometry_and_schedule_identical": true,
+      "evaluation": {
+        "status": "ok",
+        "matched_poses": 29,
+        "unmatched_poses": 0,
+        "ate_rmse_m": 0.009685779921115105,
+        "alignment": {
+          "scale": 0.0381450828397756,
+          "rotation": [
+            [
+              0.14986399338868392,
+              -0.6240905767600057,
+              0.7668453139225407
+            ],
+            [
+              -0.5633618408084322,
+              0.5834795684812447,
+              0.5849572885996682
+            ],
+            [
+              -0.8125049044815243,
+              -0.5196754228980859,
+              -0.2641462379614076
+            ]
+          ],
+          "translation": [
+            4.486039006204053,
+            1.5502301105690544,
+            1.3806026377357947
+          ],
+          "position_rank": 3,
+          "type": "one Sim(3) per primary segment"
+        },
+        "rpe_lag_s": 0.2,
+        "rpe_grid_s": 0.02,
+        "rpe_pairs": 18,
+        "rpe_candidate_pairs": 33,
+        "rpe_translation_rmse_m": 0.021794087348398557,
+        "rpe_rotation_rmse_deg": 1.7027895439156353,
+        "gt_max_gap_s": 0.05,
+        "pose_max_gap_s": 0.1,
+        "segments": [
+          {
+            "segment": 0,
+            "pose_count": 29,
+            "start_s": 0.0125,
+            "end_s": 0.8666098173015175,
+            "span_s": 0.8541098173015176,
+            "supported_time_s": 0.5481572443632301
+          },
+          {
+            "segment": 1,
+            "pose_count": 23,
+            "start_s": 1.1700425084743182,
+            "end_s": 1.6508301601719242,
+            "span_s": 0.48078765169760596,
+            "supported_time_s": 0.48078765169760596
+          },
+          {
+            "segment": 2,
+            "pose_count": 3,
+            "start_s": 1.6662482024884604,
+            "end_s": 1.867687167459041,
+            "span_s": 0.20143896497058056,
+            "supported_time_s": 0.03541260582080619
+          }
+        ],
+        "primary_segment": 0,
+        "primary_time_coverage": 0.2740787593580341,
+        "all_segment_time_coverage": 0.5321790172964193,
+        "primary_segment_selection": "longest temporal span, earliest on ties; no error-based selection",
+        "metric_scope": "one primary segment; independently initialized segments are never stitched or separately aligned into a whole-clip score"
+      },
+      "timing_scope": "online scheduling+count image+common image flow+mapped VO+controller; excludes loading, warmup, metrics, diagnostics/export/plotting and accumulation wait",
+      "delay_scope": "event replay waiting time plus measured per-window compute, excluding I/O; not hardware capture-to-output latency",
+      "energy_measured": false,
+      "worker_peak_rss_mib": 114.7265625,
+      "memory_scope": "whole isolated worker: imports, input, warmup, estimation, evaluation and trace aggregation; excludes parent plots"
+    },
+    {
+      "schema_version": 1,
+      "method": "motion_only",
+      "clip_id": "shapes_rotation_dev",
+      "calibration_applied": "distortion corrected on image bearings; PnP uses calibrated distorted pixels",
+      "pose_convention": "T_world_camera; independent monocular gauge per segment; no ground truth in estimator",
+      "processed_events_per_repetition": 437670,
+      "representations": 161,
+      "processed_events_all_repetitions": 1313010,
+      "events_dropped": 0,
+      "total_processing_ms_per_repetition": [
+        1138.891833998514,
+        1192.5304850010434,
+        1108.64715300022
+      ],
+      "total_processing_ms_median": 1138.891833998514,
+      "total_processing_ms_min": 1108.64715300022,
+      "total_processing_ms_max": 1192.5304850010434,
+      "processing_ms_p50": 6.822169000088252,
+      "processing_ms_p95": 10.1185129001351,
+      "wall_pass_ms_per_repetition": [
+        1166.1425350000627,
+        1204.954558000054,
+        1120.4334080000535
+      ],
+      "stage_totals_ms_per_repetition": [
+        {
+          "scheduling_ms": 4.918134999570611,
+          "representation_ms": 94.65806299976975,
+          "motion_ms": 588.700472999335,
+          "odometry_ms": 447.72339099927194,
+          "controller_ms": 2.8917720005665615
+        },
+        {
+          "scheduling_ms": 5.260456000769409,
+          "representation_ms": 94.33994999835704,
+          "motion_ms": 627.6109660016118,
+          "odometry_ms": 462.3487950002527,
+          "controller_ms": 2.97031800005243
+        },
+        {
+          "scheduling_ms": 4.833986000448931,
+          "representation_ms": 88.94415999998273,
+          "motion_ms": 578.8279679986772,
+          "odometry_ms": 433.06042500194053,
+          "controller_ms": 2.9806139991706004
+        }
+      ],
+      "accumulation_delay_ms_p50": 5.6145220750876135,
+      "accumulation_delay_ms_p95": 13.36441618722571,
+      "replay_delay_plus_compute_ms_p95": 20.404100999840495,
+      "vo_status_counts": {
+        "bootstrap_anchor": 1,
+        "degenerate_or_low_parallax": 114,
+        "initialized": 2,
+        "tracked": 34,
+        "tracking_lost": 2,
+        "waiting_for_motion": 4,
+        "bootstrap_reset:insufficient_bootstrap_tracks": 4
+      },
+      "flow_status_counts": {
+        "initialization": 1,
+        "ok": 158,
+        "insufficient_tracks": 2
+      },
+      "tracking_losses": 2,
+      "pose_samples": 38,
+      "repeat_signatures": [
+        "5d15ef42be629d7a2e9f4a5187927b09efbde9a6fa42fad3ee13786070c81479",
+        "5d15ef42be629d7a2e9f4a5187927b09efbde9a6fa42fad3ee13786070c81479",
+        "5d15ef42be629d7a2e9f4a5187927b09efbde9a6fa42fad3ee13786070c81479"
+      ],
+      "repeat_geometry_and_schedule_identical": true,
+      "evaluation": {
+        "status": "ok",
+        "matched_poses": 28,
+        "unmatched_poses": 0,
+        "ate_rmse_m": 0.006319413779436739,
+        "alignment": {
+          "scale": 0.024826698755616758,
+          "rotation": [
+            [
+              -0.02134772989437354,
+              0.7164964838451585,
+              0.6972639837722027
+            ],
+            [
+              0.9270032909569024,
+              -0.24702064617659272,
+              0.2822156957321328
+            ],
+            [
+              0.37444515350506286,
+              0.6523906720669933,
+              -0.6589212684505992
+            ]
+          ],
+          "translation": [
+            4.4773398975880845,
+            1.5490335045830599,
+            1.3702264151636114
+          ],
+          "position_rank": 3,
+          "type": "one Sim(3) per primary segment"
+        },
+        "rpe_lag_s": 0.2,
+        "rpe_grid_s": 0.02,
+        "rpe_pairs": 3,
+        "rpe_candidate_pairs": 34,
+        "rpe_translation_rmse_m": 0.02348190375496529,
+        "rpe_rotation_rmse_deg": 1.8014816203517003,
+        "gt_max_gap_s": 0.05,
+        "pose_max_gap_s": 0.1,
+        "segments": [
+          {
+            "segment": 0,
+            "pose_count": 28,
+            "start_s": 0.0125,
+            "end_s": 0.8934968120593405,
+            "span_s": 0.8809968120593406,
+            "supported_time_s": 0.2637223674049365
+          },
+          {
+            "segment": 1,
+            "pose_count": 10,
+            "start_s": 1.6230860901502875,
+            "end_s": 1.831367052973787,
+            "span_s": 0.20828096282349962,
+            "supported_time_s": 0.20828096282349962
+          }
+        ],
+        "primary_segment": 0,
+        "primary_time_coverage": 0.1318612496990237,
+        "all_segment_time_coverage": 0.23600178323311055,
+        "primary_segment_selection": "longest temporal span, earliest on ties; no error-based selection",
+        "metric_scope": "one primary segment; independently initialized segments are never stitched or separately aligned into a whole-clip score"
+      },
+      "timing_scope": "online scheduling+count image+common image flow+mapped VO+controller; excludes loading, warmup, metrics, diagnostics/export/plotting and accumulation wait",
+      "delay_scope": "event replay waiting time plus measured per-window compute, excluding I/O; not hardware capture-to-output latency",
+      "energy_measured": false,
+      "worker_peak_rss_mib": 114.76953125,
+      "memory_scope": "whole isolated worker: imports, input, warmup, estimation, evaluation and trace aggregation; excludes parent plots"
+    },
+    {
+      "schema_version": 1,
+      "method": "adaptive",
+      "clip_id": "shapes_rotation_dev",
+      "calibration_applied": "distortion corrected on image bearings; PnP uses calibrated distorted pixels",
+      "pose_convention": "T_world_camera; independent monocular gauge per segment; no ground truth in estimator",
+      "processed_events_per_repetition": 437670,
+      "representations": 184,
+      "processed_events_all_repetitions": 1313010,
+      "events_dropped": 0,
+      "total_processing_ms_per_repetition": [
+        1204.2395520008995,
+        1245.0389280008949,
+        1267.3993109992807
+      ],
+      "total_processing_ms_median": 1245.0389280008949,
+      "total_processing_ms_min": 1204.2395520008995,
+      "total_processing_ms_max": 1267.3993109992807,
+      "processing_ms_p50": 6.142969500047002,
+      "processing_ms_p95": 10.366924549896337,
+      "wall_pass_ms_per_repetition": [
+        1228.6791579999772,
+        1257.8904909998982,
+        1281.002662999981
+      ],
+      "stage_totals_ms_per_repetition": [
+        {
+          "scheduling_ms": 3.7439320005887566,
+          "representation_ms": 89.66730699944492,
+          "motion_ms": 646.2374310005998,
+          "odometry_ms": 462.4233640008697,
+          "controller_ms": 2.1675179993962956
+        },
+        {
+          "scheduling_ms": 4.9275920002855855,
+          "representation_ms": 94.84396100060621,
+          "motion_ms": 664.8549929991532,
+          "odometry_ms": 478.3228310013783,
+          "controller_ms": 2.089550999471612
+        },
+        {
+          "scheduling_ms": 4.812776999187918,
+          "representation_ms": 102.91081499894972,
+          "motion_ms": 660.2126690013392,
+          "odometry_ms": 496.79720600011024,
+          "controller_ms": 2.6658439996936067
+        }
+      ],
+      "accumulation_delay_ms_p50": 4.330370729681898,
+      "accumulation_delay_ms_p95": 23.038658809972276,
+      "replay_delay_plus_compute_ms_p95": 30.043403683575214,
+      "vo_status_counts": {
+        "bootstrap_anchor": 1,
+        "degenerate_or_low_parallax": 71,
+        "initialized": 3,
+        "tracked": 100,
+        "tracking_lost": 3,
+        "waiting_for_motion": 2,
+        "bootstrap_reset:insufficient_bootstrap_tracks": 4
+      },
+      "flow_status_counts": {
+        "initialization": 1,
+        "ok": 180,
+        "insufficient_tracks": 3
+      },
+      "tracking_losses": 3,
+      "pose_samples": 106,
+      "repeat_signatures": [
+        "9a061e7048d397b57e1c6a7a000a660cba7be8593361220033057414348d25c4",
+        "9a061e7048d397b57e1c6a7a000a660cba7be8593361220033057414348d25c4",
+        "9a061e7048d397b57e1c6a7a000a660cba7be8593361220033057414348d25c4"
+      ],
+      "repeat_geometry_and_schedule_identical": true,
+      "evaluation": {
+        "status": "ok",
+        "matched_poses": 48,
+        "unmatched_poses": 0,
+        "ate_rmse_m": 0.0077535345329998225,
+        "alignment": {
+          "scale": 0.03197601670301346,
+          "rotation": [
+            [
+              -0.39814038923826767,
+              0.7295719962566952,
+              0.5560655831241681
+            ],
+            [
+              0.9163471413123048,
+              0.2883392275441846,
+              0.27779202016614973
+            ],
+            [
+              0.042333757994868625,
+              0.6201493305142272,
+              -0.7833407054384371
+            ]
+          ],
+          "translation": [
+            4.477006830021707,
+            1.544815267318865,
+            1.3575963401930256
+          ],
+          "position_rank": 3,
+          "type": "one Sim(3) per primary segment"
+        },
+        "rpe_lag_s": 0.2,
+        "rpe_grid_s": 0.02,
+        "rpe_pairs": 10,
+        "rpe_candidate_pairs": 25,
+        "rpe_translation_rmse_m": 0.025931667022627572,
+        "rpe_rotation_rmse_deg": 2.2891155546313824,
+        "gt_max_gap_s": 0.05,
+        "pose_max_gap_s": 0.1,
+        "segments": [
+          {
+            "segment": 0,
+            "pose_count": 48,
+            "start_s": 0.0125,
+            "end_s": 0.7079019069110837,
+            "span_s": 0.6954019069110837,
+            "supported_time_s": 0.39387545223204645
+          },
+          {
+            "segment": 1,
+            "pose_count": 3,
+            "start_s": 0.7129639208404279,
+            "end_s": 1.1300771705672048,
+            "span_s": 0.4171132497267769,
+            "supported_time_s": 0.030329431082286362
+          },
+          {
+            "segment": 2,
+            "pose_count": 55,
+            "start_s": 1.2085805891597452,
+            "end_s": 1.6628150384286562,
+            "span_s": 0.454234449268911,
+            "supported_time_s": 0.32897730616383325
+          }
+        ],
+        "primary_segment": 0,
+        "primary_time_coverage": 0.19693782468340448,
+        "all_segment_time_coverage": 0.37659128322302027,
+        "primary_segment_selection": "longest temporal span, earliest on ties; no error-based selection",
+        "metric_scope": "one primary segment; independently initialized segments are never stitched or separately aligned into a whole-clip score"
+      },
+      "timing_scope": "online scheduling+count image+common image flow+mapped VO+controller; excludes loading, warmup, metrics, diagnostics/export/plotting and accumulation wait",
+      "delay_scope": "event replay waiting time plus measured per-window compute, excluding I/O; not hardware capture-to-output latency",
+      "energy_measured": false,
+      "worker_peak_rss_mib": 114.97265625,
+      "memory_scope": "whole isolated worker: imports, input, warmup, estimation, evaluation and trace aggregation; excludes parent plots"
+    }
+  ],
+  "conclusion": "Exploratory study with fragmented tracking; no established adaptive whole-clip accuracy/computation improvement",
+  "energy_measured": false
+}

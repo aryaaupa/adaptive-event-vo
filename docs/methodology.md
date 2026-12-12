@@ -2,7 +2,7 @@
 
 ## Scope and hypothesis
 
-The goal is to test whether a causal adaptive accumulation policy improves the accuracy–computation trade-off of an otherwise fixed monocular event VO pipeline. This document specifies the proposed adaptive/VO experiment, not a validated algorithm or claim of novelty. Weeks 1–2 implement ingestion, exhaustive fixed windows and a validated image-correspondence baseline. See [the implemented Week 2 protocol](week2.md) for the current representation, confidence checks, real-data run and limitations.
+The goal is to test whether a causal adaptive accumulation policy improves the accuracy–computation trade-off of an otherwise fixed monocular event VO pipeline. Weeks 1–5 now implement ingestion, adaptive/fixed scheduling, calibrated mapped VO and a small reproducible comparison. [Week 3](week3.md), [Week 4](week4.md) and [Week 5](week5.md) specify the actual implementation and evidence. Real trajectories are fragmented; this is not a claim of established novelty, whole-clip robustness or adaptive improvement.
 
 There are two separate validation stages: representation/motion quality first, then camera trajectory accuracy. Optical flow on accumulated events is not by itself camera odometry.
 
@@ -23,9 +23,9 @@ dt_(k+1) = clip((1 - alpha) * dt_k + alpha * dt_target,
 
 The expected behavior is shorter windows in high-rate or high-motion regimes, longer windows in sparse or low-motion regimes, and bounded changes to avoid oscillation. This is a candidate policy; failure to improve results is an admissible outcome.
 
-**Causality:** window k+1 uses only observations available at the end of window k. Start with a fixed warm-up duration. Low-confidence or unavailable flow sets activity to zero and emits a diagnostic flag; zero-event windows remain valid and should move toward the configured maximum duration. Missing tracking must be recorded rather than replaced with fabricated motion. The current code does not implement this policy.
+**Causality:** window k+1 uses only observations from completed window k. The implementation starts with 25 ms, uses a rate floor of `N_target / dt_max`, bounds and a factor-of-two slew limit. Low-confidence or unavailable flow sets activity to zero and records a diagnostic flag. Zero-event windows remain valid and recover toward maximum duration. This is implemented as buffered offline event-time replay; wall-clock real-time execution is not established.
 
-Required controller tests will cover bounds, zero events, sudden rate changes, timestamp duplicates, alternating activity, final-window handling, and invariance of earlier decisions to changes in future events. Density-only, motion-only, and combined versions will be ablated.
+Controller tests cover bounds, zero events, rate changes, timestamp duplicates, alternating activity, final-window handling and invariance of earlier decisions to changes in future events. Density-only, motion-only and combined versions are included in the recorded comparisons.
 
 ## Common downstream pipeline
 

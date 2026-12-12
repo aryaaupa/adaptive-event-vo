@@ -1,5 +1,7 @@
 # Week 2: fixed-window image-motion baseline
 
+This document describes the original 0.2.0 milestone and its saved artifacts. The current calibrated VO and adaptive comparison are documented in [Weeks 3–5](week5.md); later features do not change the scope of the historical Week 2 measurements.
+
 The working pipeline is **events → exhaustive fixed windows → count images → sparse correspondences → image velocity and workload reports**. It uses events rather than the dataset's ordinary intensity frames. It does not estimate camera poses, integrate a trajectory, or measure ATE/RPE.
 
 ## Reproduce without downloading data

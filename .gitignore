@@ -19,7 +19,15 @@ outputs/
 !/results/figures/event_stream.png
 !/results/figures/fixed_window_baseline.png
 !/results/figures/flow_validation.png
+!/results/figures/research_trajectories.png
+!/results/figures/accuracy_compute.png
+!/results/figures/controller_study.png
 /results/tables/*
 !/results/tables/shapes_rotation_baseline.json
 !/results/tables/shapes_rotation_methods.csv
 !/results/tables/flow_validation.json
+!/results/tables/research_benchmark.json
+!/results/tables/research_comparison.csv
+!/results/tables/research_validation.json
+!/results/tables/controller_study.json
+!/results/tables/controller_comparison.csv

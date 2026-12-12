@@ -1,4 +1,4 @@
-"""DAVIS pinhole/radial-tangential calibration metadata; no pose estimation."""
+"""Validated DAVIS calibration for distorted pixels and normalized bearings."""
 
 from dataclasses import asdict, dataclass
 
@@ -28,3 +28,21 @@ class CameraCalibration:
 
     def to_dict(self) -> dict:
         return {**asdict(self), "model": "pinhole_radtan", "distortion_order": ["k1", "k2", "p1", "p2", "k3"]}
+
+    @classmethod
+    def from_dict(cls, data: dict) -> "CameraCalibration":
+        text = " ".join(str(x) for x in [data[k] for k in ("fx", "fy", "cx", "cy")] + list(data["distortion"]))
+        return cls.from_davis_text(text, width=data["width"], height=data["height"])
+
+    @property
+    def matrix(self) -> np.ndarray:
+        return np.array([[self.fx, 0, self.cx], [0, self.fy, self.cy], [0, 0, 1]], dtype=float)
+
+    def normalize(self, points: np.ndarray) -> np.ndarray:
+        import cv2
+        points = np.asarray(points, dtype=float).reshape(-1, 1, 2)
+        if not np.all(np.isfinite(points)):
+            raise ValueError("pixel coordinates must be finite")
+        if not len(points):
+            return np.empty((0, 2))
+        return cv2.undistortPoints(points, self.matrix, np.asarray(self.distortion)).reshape(-1, 2)

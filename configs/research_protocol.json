@@ -1,0 +1,83 @@
+{
+  "protocol_version": 1,
+  "description": "Frozen small-sequence development/test comparison; no claim of a full-dataset benchmark",
+  "seed": 7,
+  "repetitions": 3,
+  "warmup_windows": 3,
+  "methods": [
+    "fixed_10ms",
+    "fixed_25ms",
+    "fixed_50ms",
+    "fixed_count",
+    "density_only",
+    "motion_only",
+    "adaptive"
+  ],
+  "development": [
+    {
+      "id": "shapes_rotation_dev",
+      "sequence": "shapes_rotation",
+      "start_s": 5,
+      "duration_s": 2
+    }
+  ],
+  "test": [
+    {
+      "id": "boxes_translation_test",
+      "sequence": "boxes_translation",
+      "start_s": 5,
+      "duration_s": 4
+    },
+    {
+      "id": "boxes_6dof_test",
+      "sequence": "boxes_6dof",
+      "start_s": 5,
+      "duration_s": 4
+    }
+  ],
+  "controller": {
+    "min_s": 0.005,
+    "max_s": 0.05,
+    "initial_s": 0.025,
+    "target_events": 5000,
+    "reference_speed_px_s": 150,
+    "motion_weight": 1,
+    "alpha": 0.5,
+    "rate_gamma": 0.3,
+    "max_step_factor": 2
+  },
+  "flow": {
+    "max_corners": 300,
+    "quality_level": 0.01,
+    "min_distance_px": 5.0,
+    "block_size": 7,
+    "lk_window_px": 21,
+    "pyramid_levels": 3,
+    "fb_threshold_px": 1.0,
+    "max_lk_error": 30.0,
+    "min_eigenvalue": 0.0001,
+    "min_tracks": 8,
+    "count_clip": 4,
+    "blur_sigma_px": 0.8
+  },
+  "odometry": {
+    "min_bootstrap_tracks": 20,
+    "min_bootstrap_fraction": 0.5,
+    "min_pnp_inliers": 12,
+    "min_pnp_fraction": 0.4,
+    "min_parallax_deg": 0.75,
+    "reprojection_px": 2.0,
+    "bootstrap_timeout_s": 1.0,
+    "keyframe_period_s": 0.15,
+    "max_landmarks": 300,
+    "ransac_iterations": 150
+  },
+  "evaluation": {
+    "gt_max_gap_s": 0.05,
+    "pose_max_gap_s": 0.1,
+    "rpe_lag_s": 0.2,
+    "rpe_grid_s": 0.02
+  },
+  "primary_segment_rule": "longest temporal span; earliest on ties; independent of accuracy",
+  "minimum_primary_time_coverage_for_tradeoff": 0.7
+}

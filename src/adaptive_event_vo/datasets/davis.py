@@ -18,10 +18,18 @@ from adaptive_event_vo.provenance import sha256_file
 DATASET_PAGE = "https://rpg.ifi.uzh.ch/davis_data.html"
 ARCHIVE_URL = "https://rpg.ifi.uzh.ch/datasets/davis/shapes_rotation.zip"
 DATA_LICENSE = "CC BY-NC-SA 3.0"
+SEQUENCES = ("shapes_rotation", "boxes_translation", "boxes_6dof")
 
 
 def download_shapes_rotation(destination: str | Path) -> Path:
+    return download_davis("shapes_rotation", destination)
+
+
+def download_davis(sequence: str, destination: str | Path) -> Path:
     """Fetch the public archive over verified HTTPS, or reuse a cached file."""
+    if sequence not in SEQUENCES:
+        raise ValueError(f"supported DAVIS sequences: {SEQUENCES}")
+    url = f"https://rpg.ifi.uzh.ch/datasets/davis/{sequence}.zip"
     destination = Path(destination)
     if destination.exists():
         if not zipfile.is_zipfile(destination):
@@ -30,7 +38,7 @@ def download_shapes_rotation(destination: str | Path) -> Path:
     destination.parent.mkdir(parents=True, exist_ok=True)
     partial = destination.with_suffix(".zip.part")
     try:
-        with urllib.request.urlopen(ARCHIVE_URL, timeout=60) as response, partial.open("wb") as handle:
+        with urllib.request.urlopen(url, timeout=60) as response, partial.open("wb") as handle:
             while chunk := response.read(1024 * 1024):
                 handle.write(chunk)
         if not zipfile.is_zipfile(partial):
@@ -41,7 +49,7 @@ def download_shapes_rotation(destination: str | Path) -> Path:
     return destination
 
 
-def convert_davis_clip(archive_path: str | Path, output_dir: str | Path, *, start_s: float = 5, duration_s: float = 2) -> dict:
+def convert_davis_clip(archive_path: str | Path, output_dir: str | Path, *, start_s: float = 5, duration_s: float = 2, sequence: str = "shapes_rotation") -> dict:
     """Keep [start, start+duration) relative to the first source event.
 
     Parse decimal timestamps to integer nanoseconds without float epoch loss.
@@ -51,6 +59,8 @@ def convert_davis_clip(archive_path: str | Path, output_dir: str | Path, *, star
     """
     if not np.isfinite(start_s) or start_s < 0 or not np.isfinite(duration_s) or duration_s <= 0:
         raise ValueError("start must be nonnegative and duration positive, both finite")
+    if sequence not in SEQUENCES:
+        raise ValueError("unsupported DAVIS sequence")
     archive_path, output_dir = Path(archive_path), Path(output_dir)
     left, duration = Decimal(str(start_s)), Decimal(str(duration_s))
     right = left + duration
@@ -113,9 +123,12 @@ def convert_davis_clip(archive_path: str | Path, output_dir: str | Path, *, star
         output_dir.mkdir(parents=True, exist_ok=True)
         events_path = output_dir / "events.npz"
         np.savez_compressed(events_path, t=raw_t, x=x, y=y, p=p)
+        from .ground_truth import PoseSeries
+        gt_series = PoseSeries.from_text(groundtruth.decode())
+        (output_dir / "groundtruth.txt").write_bytes(groundtruth)
         metadata = {
-            "schema_version": 1, "dataset": "UZH Event-Camera Dataset and Simulator", "sequence": "shapes_rotation",
-            "dataset_url": DATASET_PAGE, "archive_url": ARCHIVE_URL,
+            "schema_version": 2, "dataset": "UZH Event-Camera Dataset and Simulator", "sequence": sequence,
+            "dataset_url": DATASET_PAGE, "archive_url": f"https://rpg.ifi.uzh.ch/datasets/davis/{sequence}.zip",
             "citation": "Mueggler et al., The Event-Camera Dataset and Simulator, IJRR 36(2), 142–149, 2017",
             "license": DATA_LICENSE, "license_url": "https://creativecommons.org/licenses/by-nc-sa/3.0/",
             "archive_sha256": sha256_file(archive_path), "events_sha256": sha256_file(events_path),
@@ -127,7 +140,8 @@ def convert_davis_clip(archive_path: str | Path, output_dir: str | Path, *, star
             "preprocessing": "bounded interval only; no sorting, denoising, event dropping or coordinate rectification",
             "calibration": calibration.to_dict(), "calibration_applied": False,
             "calibration_text_sha256": hashlib.sha256(archive.read(member("calib.txt"))).hexdigest(),
-            "groundtruth_available": bool(gt_times), "groundtruth_source_timestamp_bounds_s": [min(gt_times), max(gt_times)],
+            "groundtruth_available": bool(gt_times), "groundtruth_source_timestamp_bounds_s": [float(gt_series.times[0]), float(gt_series.times[-1])],
+            "groundtruth_file": "groundtruth.txt", "pose_convention": "T_world_camera; quaternion xyzw",
             "groundtruth_sha256": hashlib.sha256(groundtruth).hexdigest(), "groundtruth_used_for_evaluation": False,
         }
     (output_dir / "manifest.json").write_text(json.dumps(metadata, indent=2, allow_nan=False) + "\n", encoding="utf-8")
