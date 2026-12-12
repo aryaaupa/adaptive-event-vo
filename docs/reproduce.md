@@ -38,7 +38,7 @@ adaptive-event-vo audit --benchmark-dir outputs/research_test \
 python scripts/capture_extension_results.py
 ```
 
-The capture script checks protocol/code fingerprints and complete policy coverage. `results/` contains compact summaries; full window rows, independent map poses and aligned primary trajectories remain in `outputs/`.
+The capture script checks protocol/code fingerprints and complete policy coverage. It also verifies that both audits refer to the selected benchmark files and unchanged window traces before writing results. For a baseline saved elsewhere, pass `--baseline-benchmark-dir PATH` with its matching `--baseline-audit-dir PATH`. `results/` contains compact summaries; full window rows, independent map poses and aligned primary trajectories remain in `outputs/`.
 
 ## Release files
 

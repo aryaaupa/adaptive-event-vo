@@ -11,14 +11,30 @@ from adaptive_event_vo.provenance import environment, sha256_file
 from adaptive_event_vo.visualization.diagnostics import plot_availability, plot_budget_comparison
 
 
-def main():
+def validate_audit_sources(audit, directory):
+    report_path = directory / "benchmark.json"
+    if audit["source_report_sha256"] != sha256_file(report_path):
+        raise ValueError(f"audit does not validate the selected benchmark: {directory}")
+    report = json.loads(report_path.read_text())
+    expected = {(r["clip_id"], r["method"]) for r in report["runs"]}
+    actual = {(r["clip_id"], r["method"]) for r in audit["runs"]}
+    if actual != expected or len(audit["runs"]) != len(report["runs"]):
+        raise ValueError(f"audit does not cover every benchmark run: {directory}")
+    for run in audit["runs"]:
+        windows = directory / run["clip_id"] / run["method"] / "windows.csv"
+        if sha256_file(windows) != run["source_windows_sha256"]:
+            raise ValueError(f"window trace changed after auditing: {windows}")
+
+
+def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--benchmark-dir", type=Path, default=Path("outputs/budget_study"))
     parser.add_argument("--audit-dir", type=Path, default=Path("outputs/budget_audit"))
     parser.add_argument("--baseline-audit-dir", type=Path, default=Path("outputs/baseline_audit"))
+    parser.add_argument("--baseline-benchmark-dir", type=Path, default=Path("outputs/research_test"))
     parser.add_argument("--protocol", type=Path, default=Path("configs/budget_protocol.json"))
     parser.add_argument("--results-dir", type=Path, default=Path("results"))
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
     report = json.loads((args.benchmark_dir / "benchmark.json").read_text())
     audit = json.loads((args.audit_dir / "audit.json").read_text())
     baseline = json.loads((args.baseline_audit_dir / "audit.json").read_text())
@@ -27,11 +43,10 @@ def main():
     if report["protocol_sha256"] != sha256_file(args.protocol) or {(r["clip_id"], r["method"]) for r in report["runs"]} != expected or len(report["runs"]) != len(expected):
         raise ValueError("follow-up comparison does not match its frozen protocol")
     fingerprint = environment()["implementation_sha256"]
-    if not audit["valid_accounting"] or audit["source_report_sha256"] != sha256_file(args.benchmark_dir / "benchmark.json"):
-        raise ValueError("audit does not validate this result file")
-    for item in (audit, baseline):
+    for item, directory in ((audit, args.benchmark_dir), (baseline, args.baseline_benchmark_dir)):
         if not item["valid_accounting"] or item["analysis_environment"]["implementation_sha256"] != fingerprint:
             raise ValueError("audit is invalid or stale")
+        validate_audit_sources(item, directory)
     inputs, runs = {}, []
     for run in report["runs"]:
         if run["environment"]["implementation_sha256"] != fingerprint:
@@ -51,7 +66,7 @@ def main():
                                 (args.baseline_audit_dir / "failures.csv", tables / "baseline_failures.csv")):
         shutil.copyfile(source, destination)
     plot_availability(args.benchmark_dir, figures / "budget_availability.png")
-    plot_availability(Path("outputs/research_test"), figures / "baseline_availability.png")
+    plot_availability(args.baseline_benchmark_dir, figures / "baseline_availability.png")
     plot_budget_comparison(report, audit, figures / "budget_comparison.png")
     rows = []
     for run in runs:
