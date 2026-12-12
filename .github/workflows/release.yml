@@ -14,8 +14,8 @@ jobs:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     env:
-      MPLCONFIGDIR: ${{ runner.temp }}/adaptive-vo-mpl
-      XDG_CACHE_HOME: ${{ runner.temp }}/adaptive-vo-cache
+      MPLCONFIGDIR: /tmp/adaptive-vo-mpl
+      XDG_CACHE_HOME: /tmp/adaptive-vo-cache
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
