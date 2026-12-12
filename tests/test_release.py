@@ -4,8 +4,9 @@ from pathlib import Path
 import subprocess
 import tempfile
 import unittest
+from unittest.mock import patch
 
-from scripts.build_release import release_spec, source_manifest
+from scripts.build_release import build_release, release_spec, source_manifest
 
 
 class ReleaseTests(unittest.TestCase):
@@ -39,6 +40,19 @@ class ReleaseTests(unittest.TestCase):
             self.assertIn("configs/budget_protocol.json", names)
             self.assertIn("examples/events.csv", names)
             self.assertFalse(any(n.startswith(("data/", "outputs/", ".venv/")) or n == ".env" for n in names))
+
+    def test_build_rejects_old_assets_without_overwriting_them(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory); self.make_root(root)
+            output = root / "dist"; output.mkdir()
+            old_wheel = output / "adaptive_event_vo-0.8.0-py3-none-any.whl"
+            old_wheel.write_bytes(b"previous release")
+            with patch("scripts.build_release.subprocess.run") as build:
+                with self.assertRaisesRegex(ValueError, "output directory must be empty"):
+                    build_release(root, output)
+                build.assert_not_called()
+            self.assertEqual(old_wheel.read_bytes(), b"previous release")
+            self.assertEqual(list(output.iterdir()), [old_wheel])
 
     @unittest.skipUnless(importlib.util.find_spec("reportlab"), "install the release extra for PDF rendering")
     def test_research_note_and_talk_render_as_pdf(self):

@@ -58,6 +58,8 @@ def source_manifest(root):
 def build_release(root, output):
     root, output = Path(root).resolve(), Path(output).resolve()
     spec = release_spec(root)
+    if output.exists() and any(output.iterdir()):
+        raise ValueError("release output directory must be empty; choose a new --output-dir to avoid mixing builds")
     output.mkdir(parents=True, exist_ok=True)
     subprocess.run([sys.executable, "-m", "build", "--no-isolation", "--outdir", str(output)], cwd=root, check=True)
     records = source_manifest(root)

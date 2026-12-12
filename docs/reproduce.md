@@ -42,6 +42,8 @@ The capture script checks protocol/code fingerprints and complete policy coverag
 
 ## Release files
 
+Use a new or empty output directory for each build. The builder rejects an existing build directory so old wheels or unrelated files cannot enter the asset list. To rebuild, choose another `--output-dir`; earlier artifacts are left intact.
+
 ```bash
 python scripts/build_release.py --output-dir dist/release
 python scripts/check_install.py \
