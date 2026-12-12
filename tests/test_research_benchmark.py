@@ -1,5 +1,6 @@
 import contextlib
 import copy
+from dataclasses import asdict
 import io
 import json
 from pathlib import Path
@@ -9,11 +10,13 @@ import unittest
 import numpy as np
 
 from adaptive_event_vo.cli import main
+from adaptive_event_vo.adaptive.budget_controller import BudgetConfig
 from adaptive_event_vo.datasets import save_events
 from adaptive_event_vo.datasets.calibration import CameraCalibration
 from adaptive_event_vo.datasets.ground_truth import PoseSeries
 from adaptive_event_vo.datasets.motion_fixture import translated_events
 from adaptive_event_vo.evaluation.benchmark import load_protocol, score_segments
+from adaptive_event_vo.evaluation.diagnostics import audit_benchmark
 from adaptive_event_vo.provenance import sha256_file
 
 PROTOCOL = Path(__file__).resolve().parents[1] / "configs/research_protocol.json"
@@ -22,7 +25,8 @@ PROTOCOL = Path(__file__).resolve().parents[1] / "configs/research_protocol.json
 class ResearchBenchmarkTests(unittest.TestCase):
     def test_full_comparison_exports_equal_workload_and_isolated_memory(self):
         protocol = load_protocol(PROTOCOL)
-        protocol.update({"repetitions": 1, "warmup_windows": 1, "methods": ["fixed_10ms", "adaptive"], "development": [],
+        budget = asdict(BudgetConfig(fit_report_sha256="0" * 64, development_report_sha256="1" * 64))
+        protocol.update({"protocol_version": 2, "budget": budget, "repetitions": 1, "warmup_windows": 1, "methods": ["fixed_10ms", "adaptive", "budgeted_cadence", "budgeted"], "development": [],
                          "test": [{"id": "fixture", "sequence": "synthetic", "start_s": 0, "duration_s": .02}]})
         with tempfile.TemporaryDirectory() as directory, contextlib.redirect_stdout(io.StringIO()):
             root = Path(directory); clip = root / "data/fixture"; clip.mkdir(parents=True)
@@ -40,6 +44,9 @@ class ResearchBenchmarkTests(unittest.TestCase):
             self.assertTrue(all(r["events_dropped"] == 0 and r["worker_peak_rss_mib"] > 0 and r["repeat_geometry_and_schedule_identical"] for r in result["runs"]))
             for name in ("accuracy_compute.png", "trajectories.png", "window_policies.png"):
                 self.assertTrue((root / "out" / name).read_bytes().startswith(b"\x89PNG"))
+            audit = audit_benchmark(root / "out", root / "audit", data_dir=root / "data")
+            self.assertTrue(audit["valid_accounting"])
+            self.assertFalse(audit["common_support"][0]["eligible_for_whole_clip_comparison"])
 
     def test_segment_selection_uses_duration_not_smallest_error(self):
         t = np.arange(0, 1.001, .01); truth = np.tile(np.eye(4), (len(t), 1, 1)); truth[:, 0, 3] = t

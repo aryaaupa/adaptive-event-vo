@@ -1,28 +1,20 @@
 # Adaptive Event VO
 
-**Research question:** Can a causal event-window controller use recent event density and motion activity to improve the accuracy–computation trade-off of monocular event-based visual odometry?
+A small research framework for studying how event accumulation affects monocular visual odometry.
 
-**Weeks 1–5 are implemented:** validated event ingestion, fixed/count/adaptive scheduling, confidence-filtered image motion, calibrated map-based monocular VO, and a reproducible real-data comparison with ablations. Real trajectories remain fragmented. **An adaptive improvement in whole-clip accuracy versus computation has not been established.**
+**Can a causal window controller reduce processing work while preserving a usable trajectory?**
 
-## Architecture
+[Research note](docs/technical_note.md) · [Reproduce the experiments](docs/reproduce.md) · [v0.9.0 release](https://github.com/aryaaupa/adaptive-event-vo/releases/tag/v0.9.0) · [Tests](https://github.com/aryaaupa/adaptive-event-vo/actions/workflows/tests.yml)
 
-```mermaid
-flowchart LR
-    A["Events<br/>x, y, t, polarity"] --> B["Validate timestamps<br/>sensor size and calibration"]
-    B --> C["Fixed / event count /<br/>causal adaptive windows"]
-    C --> D["Fixed-scale<br/>event-count images"]
-    D --> E["Confidence-filtered<br/>image correspondences"]
-    E --> F["Calibrated two-view bootstrap<br/>landmarks + PnP tracking"]
-    E -->|"Completed-window density and motion"| C
-    F --> G["Segmented camera trajectory<br/>explicit loss and reinitialization"]
-    G --> H["Sim3 ATE · fixed-lag RPE<br/>coverage · compute · delay · workload · RSS"]
-```
+The current answer is incomplete. A development-calibrated controller reduces timed processing by **39% and 22%** relative to fixed 25 ms on two new four-second intervals. It also reduces pose availability. All methods repeatedly lose their maps, so these measurements do **not** establish preserved trajectory accuracy.
 
-All stages above work. The proposed contribution is the causal accumulation policy and its controlled comparison; the underlying LK, multiview geometry and trajectory alignment use established methods. Novelty relative to prior adaptive event-processing research remains to be assessed.
+![Measured processing cost and tracking support on two new temporal intervals](results/figures/budget_comparison.png)
 
-## Quick start
+The dashed line is the controller's compute target. Pose availability counts current valid outputs; primary-map support measures how much of the clip belongs to one supported map. Restarting often can make the first number look healthy while the second stays small.
 
-Python 3.10+, NumPy, OpenCV headless, SciPy and Matplotlib. No GPU or display server is required.
+## Run it
+
+Python 3.10+; no GPU or display server required.
 
 ```bash
 git clone https://github.com/aryaaupa/adaptive-event-vo.git
@@ -30,116 +22,78 @@ cd adaptive-event-vo
 python -m venv .venv
 source .venv/bin/activate
 python -m pip install -e .
-
-# Offline implementation checks; no sensor dataset download.
-python -m unittest discover -s tests -v
 adaptive-event-vo demo --output-dir outputs/demo
-adaptive-event-vo validate-flow
-adaptive-event-vo validate-research
 ```
 
-`demo` generates, reloads and visualizes a seeded event stream. `validate-flow` checks known count-image displacements and missing-texture failures. `validate-research` checks distorted geometry, landmark/PnP scale, pure-rotation failure, known Sim(3)/RPE transforms and a rendered 3D image-to-trajectory example. These synthetic fixtures are implementation tests, not physical event-camera simulations.
+The demo saves a polarity/event-density visualization from a seeded synthetic recording. It works offline. Run `python -m unittest discover -s tests -v` for implementation checks and `adaptive-event-vo validate-research` for known geometry, map-scale and trajectory-metric checks. Synthetic fixtures verify the implementation; they are not physical sensor simulations.
 
-### Reproduce the real-data study
+## Method
+
+```mermaid
+flowchart LR
+    A[Calibrated events] --> B[Causal window policy]
+    B --> C[Polarity count image]
+    C --> D[Forward/backward LK]
+    D --> E[Two-view bootstrap → landmark/PnP tracking]
+    E --> F[Independent map segments]
+    D -->|Completed-window motion| B
+    E -->|Past tracks and map size| B
+```
+
+The estimator uses established image tracking and multiview geometry. The experimental part is the accumulation policy: a bounded density/motion rule, a 40 Hz cadence limit, and a nonnegative cost model fitted only on development traces. The model chooses a duration intended to keep timed processing below half of recording time. It predicts work; it does not guarantee a real-time deadline.
+
+The contribution is an inspectable controller implementation and an evaluation that accounts for missing tracking. Adaptive slicing itself is established prior work. [Related work](docs/related_work.md) explains the connection to ABMOF and event-based feature tracking; [policy equations](docs/budget_policy.md) and [geometry conventions](docs/week4.md) describe this implementation.
+
+## Latest experiment
+
+Development: `shapes_rotation`, source-relative `[5, 7)` s. Follow-up: `boxes_translation` and `boxes_6dof`, `[15, 19)` s, selected before running the new controller. These are new temporal intervals in previously used sequences, not independent environments. Seven policies use the same frontend, estimator and frozen protocol; timing is repeated three times in isolated workers.
+
+| Sequence | Policy | Compute (s) ↓ | Pose available | Primary-map support |
+| --- | --- | ---: | ---: | ---: |
+| boxes_translation | Fixed 25 ms | 3.22 | 73.1% | 6.2% |
+| | Fixed 50 ms | 1.95 | 41.2% | 7.5% |
+| | Density + motion | 14.14 | 71.3% | 8.6% |
+| | Cadence limit only | 3.15 | 73.1% | 6.2% |
+| | Cost budget | 1.98 | 50.9% | 9.1% |
+| boxes_6dof | Fixed 25 ms | 3.07 | 80.6% | 17.5% |
+| | Fixed 50 ms | 1.77 | 52.5% | 12.5% |
+| | Density + motion | 13.68 | 60.8% | 2.1% |
+| | Cadence limit only | 3.07 | 80.6% | 17.5% |
+| | Cost budget | 2.39 | 66.2% | 13.5% |
+
+Compute is median summed processing time for a four-second clip, excluding loading, warm-up, accumulation wait and scoring. Measurements used an AMD EPYC 9V74 host, Python 3.12.14 and single-threaded OpenCV. The [full table](results/tables/budget_comparison.csv) includes all seven methods, timing ranges, replay delay, workload, memory and fragment ATE/RPE; [JSON](results/tables/budget_benchmark.json) records source hashes and dependencies.
+
+Every policy consumes **all 6,713,532 / 3,884,309 events**. The controller saves work by making fewer representations (90 / 118 versus 160 / 160 for fixed 25 ms), not by discarding events. Fixed 50 ms remains a strong, simpler compute baseline. The cost model misses its per-window 50% compute target on 50% / 63% of windows in the first timing pass; development calibration does not transfer reliably enough for deadline control.
+
+There are **zero shared 20 ms query timestamps** across the fixed-25 ms, density/motion and budgeted primary maps on either clip. A common-support trajectory-error comparison is therefore unavailable. Individual fragment errors remain in the report, but cannot support an accuracy ranking. [Evaluation and failure analysis](docs/evaluation.md).
+
+![Full-clip output availability, including tracking gaps and map restarts](results/figures/budget_availability.png)
+
+The [original study](docs/week5.md) is retained with its own code fingerprints and results. Its density/motion controller increased work without establishing an accuracy benefit. The follow-up addresses that failure rather than replacing the earlier evidence.
+
+## Reproduce the follow-up
 
 ```bash
-# Approximately 1.5 GB of source ZIP archives; cached under ignored data/.
-python scripts/prepare_research_data.py --protocol configs/research_protocol.json
-
-adaptive-event-vo adaptive-study --protocol configs/research_protocol.json \
-  --data-dir data/research --output-dir outputs/development
-
-adaptive-event-vo benchmark --protocol configs/research_protocol.json \
-  --data-dir data/research --output-dir outputs/research_test
-
-python scripts/capture_research_results.py --update-readme
+# About 1.5 GB of cached source archives; kept outside Git.
+python scripts/prepare_research_data.py --protocol configs/budget_protocol.json \
+  --output-dir data/budget_study
+adaptive-event-vo benchmark --protocol configs/budget_protocol.json \
+  --data-dir data/budget_study --output-dir outputs/budget_study
+adaptive-event-vo audit --benchmark-dir outputs/budget_study \
+  --data-dir data/budget_study --output-dir outputs/budget_audit \
+  --methods fixed_25ms adaptive budgeted
 ```
 
-The shared [protocol](configs/research_protocol.json) fixes the splits, intervals, all seven policies, estimator settings, seed, three timing repetitions, warm-up, RPE lag and coverage gate. Each clip/policy runs in a separate worker. Source data and full per-window/pose traces stay outside Git; the capture script rejects incomplete, mixed or stale result fingerprints.
+The frozen model is already in the protocol. [Full reproduction instructions](docs/reproduce.md) cover the original study, optional development-only recalibration, figure capture and an isolated wheel installation. The release includes source, wheel, research note, talk outline and checksums.
 
-For one policy:
+## Where to look
 
-```bash
-adaptive-event-vo run-vo --clip-dir data/research/boxes_6dof_test \
-  --method fixed_10ms --protocol configs/research_protocol.json \
-  --output-dir outputs/single_vo
-```
+- [`adaptive/budget_controller.py`](src/adaptive_event_vo/adaptive/budget_controller.py): causal duration selection, forecast and infeasibility logging.
+- [`motion/odometry.py`](src/adaptive_event_vo/motion/odometry.py): calibrated bootstrap, landmark tracking and explicit map loss.
+- [`evaluation/diagnostics.py`](src/adaptive_event_vo/evaluation/diagnostics.py): event ownership, output gaps and common-support scoring.
+- [`tests/`](tests): known motion/scale, causal scheduling, failure states, metrics and isolated benchmark checks.
+- [Research note](docs/technical_note.md), [milestones](docs/roadmap.md) and [artifact registry](results/README.md): interpretation, development scope and provenance.
 
-See [Week 3: controller](docs/week3.md), [Week 4: geometry and metrics](docs/week4.md), and [Week 5: reproduction and experiment limits](docs/week5.md). The [reference direct dependencies](requirements-reference.txt) describe the saved Python 3.12 run; they are not a transitive lockfile.
+The next problem is map survival: local flow confidence frequently remains valid when the geometry loses tracking. There is no bundle adjustment, loop closure, IMU scale or relocalization. The present experiments are short buffered replays; energy and hardware capture-to-output latency are unmeasured. Dataset work should be distinguished from operating or calibrating a physical camera.
 
-## Measured evidence
-
-Development uses `shapes_rotation` `[5, 7)` s. Test clips use `boxes_translation` and `boxes_6dof` `[5, 9)` s. The final configurations are shared across methods. This is an exploratory study with disclosed implementation debugging, not an independently sealed blind benchmark or a full-dataset result.
-
-**Errors below describe only the longest supported trajectory segment**, aligned once with a global Sim(3). Primary coverage measures supported pose time over the entire clip; independently initialized maps are never stitched. The predeclared gate for an accuracy/computation conclusion is 70% primary coverage. A smaller error on a shorter fragment is not evidence of better whole-clip accuracy.
-
-<!-- RESEARCH_RESULTS_START -->
-
-| Test sequence | Policy | Fragment ATE (m) | RPE m / deg | Primary coverage | Median compute (ms) | Events | Windows |
-| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| boxes_translation | 10 ms | 0.018 | 0.021 / 1.681 | 23.5% | 6646.8 | 3,027,649 | 400 |
-| boxes_translation | 25 ms | 0.033 | 0.077 / 3.656 | 22.5% | 2950.3 | 3,027,649 | 160 |
-| boxes_translation | 50 ms | 0.042 | 0.112 / 4.385 | 17.5% | 1610.1 | 3,027,649 | 80 |
-| boxes_translation | count | 0.013 | 0.101 / 4.073 | 9.1% | 12564.2 | 3,027,649 | 609 |
-| boxes_translation | adaptive | 0.047 | 0.108 / 5.097 | 11.5% | 12856.2 | 3,027,649 | 649 |
-| boxes_6dof | 10 ms | 0.315 | 0.118 / 5.488 | 90.5% | 6345.9 | 4,341,803 | 400 |
-| boxes_6dof | 25 ms | 0.122 | 0.150 / 4.962 | 50.6% | 3090.8 | 4,341,803 | 160 |
-| boxes_6dof | 50 ms | 0.017 | 0.039 / 2.597 | 11.3% | 1750.7 | 4,341,803 | 80 |
-| boxes_6dof | count | 0.029 | 0.067 / 3.781 | 8.4% | 16761.7 | 4,341,803 | 869 |
-| boxes_6dof | adaptive | 0.054 | 0.180 / 6.434 | 15.4% | 14133.6 | 4,341,803 | 789 |
-
-<!-- RESEARCH_RESULTS_END -->
-
-With this configuration, the adaptive policy produces **649 / 789 windows** on the two test clips, versus **160 / 160** for fixed 25 ms. Its supported primary coverage is **11.5% / 15.4%**, versus **22.5% / 50.6%**, with higher measured computation. The current experiment therefore provides a negative result for this controller/estimator combination, not an efficiency improvement.
-
-The [full CSV](results/tables/research_comparison.csv) also includes density-only and motion-only ablations, timing ranges, p50/p95 processing time, accumulation wait, memory and tracking losses. The [machine-readable report](results/tables/research_benchmark.json) preserves all source hashes, configuration, segment statistics, alignment scale and matched-pair counts. Null RPE means insufficient supported fixed-lag pairs, not zero error.
-
-![Estimated versus ground-truth trajectories with explicit primary-segment coverage](results/figures/research_trajectories.png)
-
-**Trajectory figure.** World x–y projection of the full ground-truth clip and each method's aligned primary segment. Disconnected maps and missing poses are not filled. Calibration is applied to point geometry; midpoint poses remain an approximation for accumulated event images.
-
-![Primary-segment error versus measured compute with coverage labels and timing ranges](results/figures/accuracy_compute.png)
-
-**Accuracy/computation figure.** Total processing time shows the median and range over three repetitions. Labels show primary time coverage; × marks methods below the 70% coverage gate. Fragment errors at different supported intervals do not define a reliable accuracy Pareto frontier. These results do not establish an adaptive VO advantage.
-
-![Causal duration schedules and actual representation workload on the development clip](results/figures/controller_study.png)
-
-**Controller study.** Fixed, count-triggered, density-only, motion-only and combined policies on the development clip. Every policy consumes the same 437,670 events; representation counts change. See [the complete development report](results/tables/controller_study.json).
-
-Original evidence remains available: [Week 1 event visualization](results/figures/event_stream.png), [Week 2 real image-motion baseline](docs/week2.md), [known flow validation](results/tables/flow_validation.json), and [new geometry/trajectory validation](results/tables/research_validation.json). Their saved package versions retain their original provenance.
-
-## What is implemented
-
-- **Data contracts:** named CSV/NPZ arrays, explicit timestamp units and dimensions, integer timestamp subtraction before conversion, polarity validation and source hashes. Official DAVIS clips are converted without unpacking full archives.
-- **Causal scheduling:** completed-window rate EMA and image speed choose the next bounded duration. Count ties, sparse timeouts, empty windows and terminal endpoints have tested ownership rules. [Equations and ablations](docs/week3.md).
-- **Calibrated VO:** persistent landmark tracking, RANSAC two-view initialization with cheirality/parallax/reprojection support, map-scale PnP updates, keyframe triangulation, and independent segments after loss. No ground-truth scale enters the estimator. [Geometry and conventions](docs/week4.md).
-- **Auditable evaluation:** one primary-segment Sim(3), time-based RPE, support/gap-aware association, complete failure traces, event conservation, isolated-worker peak RSS, recorded stage timing, and input/configuration/implementation fingerprints. [Protocol and limitations](docs/week5.md).
-
-The test suite covers causality, bounds, count bursts, known pixel/subpixel shifts, corrupted correspondence failure, distortion, scale consistency, map loss/reinitialization, alignment/reflection, SLERP, temporal support, known relative errors and an isolated-worker comparison. [GitHub Actions](https://github.com/aryaaupa/adaptive-event-vo/actions/workflows/tests.yml) runs tests and synthetic demos on Python 3.10 and 3.12.
-
-## Scope and limitations
-
-Real-data map survival is the main unresolved limitation. The estimator has no bundle adjustment, loop closure, inertial scale or relocalization into a previous map. Low parallax, repetitive/planar scenes, event accumulation artifacts and landmark loss can produce short or biased trajectories. Synthetic success does not establish real-sensor robustness.
-
-This is buffered offline event replay. Computation is timed separately from event accumulation wait; the replay sum is not measured hardware latency. Energy is unmeasured. Peak RSS describes the whole worker, including imports/input/diagnostics, rather than only the map. Shared-host timing has measured variability. Dataset-based work does not establish hands-on camera operation or physical calibration experience.
-
-## Repository map
-
-```text
-src/adaptive_event_vo/
-├── adaptive/          # Controller and online window policies
-├── datasets/          # Validated events, DAVIS conversion, calibration, ground truth
-├── representations/   # Polarity count frames and occupancy images
-├── motion/            # Sparse LK and calibrated map/PnP odometry
-├── evaluation/        # Baseline, isolated benchmark workers, validation, ATE/RPE
-└── visualization/     # Diagnostic and research figures
-configs/               # Explicit fixed-window and research protocols
-scripts/               # Data preparation, runs and fingerprint-checked capture
-tests/                 # Network-free unit/integration tests
-docs/                  # Methods, reproducibility and milestones
-results/               # Selected measured summaries and figures
-```
-
-**20 of 24 implementation tasks complete.** [The roadmap](docs/roadmap.md) distinguishes completed engineering deliverables from the unproven research hypothesis. Week 6's related-work/novelty review, presentation and formal release remain open. Reliable full-trajectory correspondence/map tracking is the next research priority.
-
-Code and project-generated synthetic fixtures use the [MIT License](LICENSE). DAVIS data and derived research artifacts retain [separate attribution and CC BY-NC-SA 3.0 terms](results/README.md). Raw datasets and temporary outputs are excluded from Git.
+Code and synthetic fixtures: [MIT](LICENSE). DAVIS-derived research artifacts: [dataset attribution and separate terms](results/README.md). To cite the software, use [CITATION.cff](CITATION.cff); primary sources are in [references.bib](references.bib).

@@ -1,0 +1,47 @@
+name: release
+
+on:
+  push:
+    branches: [main]
+    paths: [release.json, .github/workflows/release.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  package:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    env:
+      MPLCONFIGDIR: ${{ runner.temp }}/adaptive-vo-mpl
+      XDG_CACHE_HOME: ${{ runner.temp }}/adaptive-vo-cache
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -e '.[release]'
+      - run: python -m unittest discover -s tests -v
+      - run: python scripts/build_release.py --output-dir dist/release
+      - name: Check an isolated wheel install
+        run: |
+          release_wheel=$(python -c 'from pathlib import Path; print(next(Path("dist/release").glob("*.whl")))')
+          python scripts/check_install.py --wheel "$release_wheel" --output outputs/clean_install.json
+      - name: Publish the reviewed snapshot
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          release_tag=$(python -c 'import json; print(json.load(open("release.json"))["tag"])')
+          release_title=$(python -c 'import json; print(json.load(open("release.json"))["title"])')
+          release_notes=$(python -c 'import json; print(json.load(open("release.json"))["notes"])')
+          if gh release view "$release_tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            existing_target=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$release_tag" --jq .object.sha)
+            test "$existing_target" = "$GITHUB_SHA"
+          else
+            gh release create "$release_tag" dist/release/* --target "$GITHUB_SHA" --title "$release_title" --notes-file "$release_notes" --prerelease --repo "$GITHUB_REPOSITORY"
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: clean-install-check
+          path: outputs/clean_install.json

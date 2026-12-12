@@ -1,0 +1,95 @@
+{
+  "schema_version": 1,
+  "model": {
+    "intercept_ms": 5.931644265899725,
+    "per_kilo_event_ms": 0.16329284946845588,
+    "per_hundred_track_ms": 0.18093055686139592,
+    "per_hundred_landmark_ms": 0.0,
+    "safety_factor": 1.546507176410572
+  },
+  "fitting_method": "nonnegative least squares; 95th percentile training cost ratio as safety factor",
+  "features": [
+    "intercept",
+    "current window events / 1000",
+    "previous accepted image tracks / 100",
+    "previous map landmarks / 100"
+  ],
+  "validation_split": "first 60% of each development trace for fitting; remaining 40% for timing validation",
+  "training_rows": 496,
+  "validation_rows": 337,
+  "training_matrix_rank": 4,
+  "validation_mae_ms": 3.8856164335262933,
+  "validation_rmse_ms": 4.127644031926722,
+  "validation_underprediction_fraction": 0.03857566765578635,
+  "uses_ground_truth": false,
+  "uses_test_traces": false,
+  "source_report_sha256": "99487581447370319ab0dc265acca65a8e1834e3286c1d9a9b0c8706f62392fb",
+  "source_protocol_sha256": "5a6a07876bc54449f8b1c896e542cdaba55b328d57185d986662897d62dad412",
+  "source_environment": {
+    "python": "3.12.14",
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "cpu": "AMD EPYC 9V74 80-Core Processor",
+    "logical_cpu_count": 3,
+    "numpy": "2.3.5",
+    "opencv": "4.14.0",
+    "opencv_python_headless": "4.14.0.94",
+    "matplotlib": "3.10.8",
+    "scipy": "1.17.0",
+    "opencv_threads": 1,
+    "opencl_enabled": false,
+    "adaptive_event_vo": "0.5.0",
+    "implementation_sha256": "c36978ab4bf1c3f88a33e22793cc1cac51171b03e08e381c80da8644956dead2"
+  },
+  "analysis_environment": {
+    "python": "3.12.14",
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "cpu": "AMD EPYC 9V74 80-Core Processor",
+    "logical_cpu_count": 3,
+    "numpy": "2.3.5",
+    "opencv": "4.14.0",
+    "opencv_python_headless": "4.14.0.94",
+    "matplotlib": "3.10.8",
+    "scipy": "1.17.0",
+    "opencv_threads": 2,
+    "opencl_enabled": false,
+    "adaptive_event_vo": "0.9.0",
+    "implementation_sha256": "c9c532856959364326e2ef2689b4a6c390f3d58c51f8ed3ce2d1c4e755e7f2c9"
+  },
+  "sources": [
+    {
+      "clip_id": "shapes_rotation_dev",
+      "method": "fixed_10ms",
+      "windows_sha256": "dcc4fdfdd4eb8901ed0f376ab7792f47f24bea9815a53c959b2421ce45813de1"
+    },
+    {
+      "clip_id": "shapes_rotation_dev",
+      "method": "fixed_25ms",
+      "windows_sha256": "b1236a71b8e0817f780414524adffee4d75cbd4f46e7520e72b2b684c8a0148b"
+    },
+    {
+      "clip_id": "shapes_rotation_dev",
+      "method": "fixed_50ms",
+      "windows_sha256": "06b53cd69b52b380c8bc9859f8cca5e7994f80fe76dfcb57e3b3f7ffacdef727"
+    },
+    {
+      "clip_id": "shapes_rotation_dev",
+      "method": "fixed_count",
+      "windows_sha256": "e8af753612e2b1daadbbb0f71bcc2920af0411a13d2a251ab8eb087da49b41b5"
+    },
+    {
+      "clip_id": "shapes_rotation_dev",
+      "method": "density_only",
+      "windows_sha256": "eb10b48ada0a3c67bff6a48121bb2983387c4166a6c318a5d0f4f4a77df16248"
+    },
+    {
+      "clip_id": "shapes_rotation_dev",
+      "method": "motion_only",
+      "windows_sha256": "544e9eeb4489daad38acfa4befc9a0f3528de8e55bcb905695b5f1072629239e"
+    },
+    {
+      "clip_id": "shapes_rotation_dev",
+      "method": "adaptive",
+      "windows_sha256": "fc99f0dbdb5dea7a7d9adbc90dff582a74b611bd11fd11fe75085b2b09ff0301"
+    }
+  ]
+}

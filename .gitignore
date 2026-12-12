@@ -31,3 +31,13 @@ outputs/
 !/results/tables/research_validation.json
 !/results/tables/controller_study.json
 !/results/tables/controller_comparison.csv
+!/results/tables/cost_model_fit.json
+!/results/tables/baseline_audit.json
+!/results/tables/baseline_failures.csv
+!/results/tables/budget_benchmark.json
+!/results/tables/budget_comparison.csv
+!/results/tables/budget_audit.json
+!/results/tables/budget_failures.csv
+!/results/figures/baseline_availability.png
+!/results/figures/budget_availability.png
+!/results/figures/budget_comparison.png

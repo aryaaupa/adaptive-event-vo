@@ -1,0 +1,12 @@
+cff-version: 1.2.0
+message: "Please cite the software and the original DAVIS dataset when using these experiments."
+type: software
+title: "Adaptive Event VO"
+version: 0.9.0
+authors:
+  - family-names: Upadhyay
+    given-names: Arya
+repository-code: "https://github.com/aryaaupa/adaptive-event-vo"
+url: "https://github.com/aryaaupa/adaptive-event-vo"
+license: MIT
+abstract: "A reproducible study of causal event accumulation, calibrated monocular visual odometry and coverage-aware evaluation."

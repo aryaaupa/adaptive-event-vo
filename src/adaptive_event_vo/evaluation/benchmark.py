@@ -15,6 +15,7 @@ import numpy as np
 
 from adaptive_event_vo.adaptive.policies import METHODS, OnlineScheduler
 from adaptive_event_vo.adaptive import ControllerConfig
+from adaptive_event_vo.adaptive.budget_controller import BudgetConfig
 from adaptive_event_vo.datasets import load_events
 from adaptive_event_vo.datasets.calibration import CameraCalibration
 from adaptive_event_vo.datasets.ground_truth import PoseSeries
@@ -29,8 +30,18 @@ def load_protocol(path: str | Path) -> dict:
     p = json.loads(Path(path).read_text())
     allowed = {"protocol_version", "description", "seed", "repetitions", "warmup_windows", "methods", "development", "test",
                "controller", "flow", "odometry", "evaluation", "primary_segment_rule", "minimum_primary_time_coverage_for_tradeoff"}
-    if set(p) != allowed or p["protocol_version"] != 1:
-        raise ValueError("protocol must contain exactly the version-1 fields")
+    version = p.get("protocol_version")
+    if version == 2:
+        allowed |= {"budget"}
+    if set(p) != allowed or version not in (1, 2):
+        raise ValueError("protocol fields must match version 1 or 2")
+    if version == 2:
+        budget = BudgetConfig.from_dict(p["budget"])
+        for digest in (budget.fit_report_sha256, budget.development_report_sha256):
+            if not isinstance(digest, str) or not re.fullmatch(r"[a-f0-9]{64}", digest):
+                raise ValueError("budget calibration provenance requires SHA-256 hashes")
+    if set(p["methods"]) & {"budgeted", "budgeted_cadence"} and version != 2:
+        raise ValueError("budgeted policies require a version-2 protocol")
     ControllerConfig(**p["controller"]); FlowConfig(**p["flow"]); OdometryConfig(**p["odometry"])
     if not isinstance(p["repetitions"], int) or not 1 <= p["repetitions"] <= 20 or not isinstance(p["warmup_windows"], int) or not 0 <= p["warmup_windows"] <= 20:
         raise ValueError("invalid repetitions or warm-up")
@@ -81,13 +92,14 @@ def load_clip(directory: str | Path) -> tuple:
 def run_pass(events, calibration, end_s, method, protocol, *, limit=None, collect=True):
     """Estimator never receives ground truth. All policies consume each event once."""
     cv2.setRNGSeed(protocol["seed"])
-    scheduler = OnlineScheduler(events, method=method, end_s=end_s, config=ControllerConfig(**protocol["controller"]))
+    scheduler = OnlineScheduler(events, method=method, end_s=end_s, config=ControllerConfig(**protocol["controller"]),
+                                budget=BudgetConfig.from_dict(protocol["budget"]) if "budget" in protocol else None)
     flow_config = FlowConfig(**protocol["flow"])
     vo = VisualOdometry(calibration, flow_config, OdometryConfig(**protocol["odometry"]))
     previous, previous_time = None, None
     rows, delay_arrays, output_delay_arrays = [], [], []
     stages = {"scheduling_ms": 0., "representation_ms": 0., "motion_ms": 0., "odometry_ms": 0., "controller_ms": 0.}
-    processing, consumed, windows = [], 0, 0
+    processing, consumed, windows, utilizations = [], 0, 0, []
     signature = hashlib.sha256()
     while limit is None or windows < limit:
         tick = perf_counter()
@@ -102,13 +114,14 @@ def run_pass(events, calibration, end_s, method, protocol, *, limit=None, collec
         motion_done = perf_counter()
         state = vo.update(frame, window.reference_s, window.end_s)
         pose_done = perf_counter()
-        decision = scheduler.observe(window, speed)
+        decision = scheduler.observe(window, speed, accepted_tracks=flow.accepted if flow is not None else 0, map_points=state["map_points"])
         done = perf_counter()
         intervals = dict(zip(stages, [scheduled - tick, represented - scheduled, motion_done - represented, pose_done - motion_done, done - pose_done]))
         for key, value in intervals.items():
             stages[key] += value * 1000
         processing_ms = (done - tick) * 1000
         processing.append(processing_ms)
+        utilizations.append(processing_ms / (1000 * (window.end_s - window.start_s)))
         consumed += window.event_count
         windows += 1
         row = {"window_index": window.index, "start_s": window.start_s, "end_s": window.end_s, "reference_s": window.reference_s,
@@ -119,8 +132,12 @@ def run_pass(events, calibration, end_s, method, protocol, *, limit=None, collec
                "pose_valid": state["pose_valid"], "next_duration_s": decision["next_duration_s"] if decision else None,
                "decision_observed_until_s": decision["observed_until_s"] if decision else None,
                "motion_fallback": decision["motion_fallback"] if decision else None,
+               "predicted_next_processing_ms": decision.get("predicted_next_processing_ms") if decision else None,
+               "predicted_compute_fraction": decision.get("predicted_compute_fraction") if decision else None,
+               "predicted_budget_feasible": decision.get("predicted_budget_feasible") if decision else None,
+               "measured_compute_fraction": utilizations[-1],
                "processing_ms": processing_ms, **{k: v * 1000 for k, v in intervals.items()}}
-        signature.update(json.dumps({k: v for k, v in row.items() if not k.endswith("_ms")}, sort_keys=True).encode())
+        signature.update(json.dumps({k: v for k, v in row.items() if not k.endswith("_ms") and k != "measured_compute_fraction"}, sort_keys=True).encode())
         if collect:
             rows.append(row)
             if window.event_count:
@@ -139,6 +156,8 @@ def run_pass(events, calibration, end_s, method, protocol, *, limit=None, collec
              "processing_ms_p50": pct(processing, 50), "processing_ms_p95": pct(processing, 95), "stage_totals_ms": stages,
              "accumulation_delay_ms_p50": pct(delays, 50), "accumulation_delay_ms_p95": pct(delays, 95),
              "replay_delay_plus_compute_ms_p95": pct(output_delays, 95), "deterministic_signature": signature.hexdigest()}
+    target = protocol.get("budget", {}).get("target_compute_fraction")
+    stats["compute_budget_overrun_fraction"] = float(np.mean(np.asarray(utilizations) > target)) if target is not None and utilizations else None
     return stats, rows, vo.poses, processing
 
 
@@ -197,6 +216,7 @@ def run_worker(clip_dir: str | Path, method: str, protocol_path: str | Path, out
                "total_processing_ms_min": float(total.min()), "total_processing_ms_max": float(total.max()),
                "processing_ms_p50": float(np.percentile(all_processing, 50)), "processing_ms_p95": float(np.percentile(all_processing, 95)),
                "wall_pass_ms_per_repetition": wall_times, "stage_totals_ms_per_repetition": [r["stage_totals_ms"] for r in repetitions],
+               "compute_budget_overrun_fraction_per_repetition": [r["compute_budget_overrun_fraction"] for r in repetitions],
                "accumulation_delay_ms_p50": repetitions[0]["accumulation_delay_ms_p50"], "accumulation_delay_ms_p95": repetitions[0]["accumulation_delay_ms_p95"],
                "replay_delay_plus_compute_ms_p95": repetitions[0]["replay_delay_plus_compute_ms_p95"],
                "vo_status_counts": dict(Counter(r["vo_status"] for r in first_rows)),

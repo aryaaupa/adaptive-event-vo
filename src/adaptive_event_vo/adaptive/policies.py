@@ -8,18 +8,23 @@ import numpy as np
 from adaptive_event_vo.datasets.loader import EventStream
 from adaptive_event_vo.datasets.windows import TimeWindow
 from .window_controller import ControllerConfig, WindowController
+from .budget_controller import BudgetConfig, BudgetedController
 
-METHODS = ("fixed_10ms", "fixed_25ms", "fixed_50ms", "fixed_count", "density_only", "motion_only", "adaptive")
+METHODS = ("fixed_10ms", "fixed_25ms", "fixed_50ms", "fixed_count", "density_only", "motion_only", "adaptive", "budgeted_cadence", "budgeted")
 
 
 class OnlineScheduler:
-    def __init__(self, events: EventStream, *, method: str, end_s: float, config: ControllerConfig = ControllerConfig()):
+    def __init__(self, events: EventStream, *, method: str, end_s: float, config: ControllerConfig = ControllerConfig(), budget: BudgetConfig | None = None):
         if method not in METHODS or not math.isfinite(end_s) or end_s <= 0:
             raise ValueError("invalid method or exclusive recording endpoint")
         self.events, self.method, self.end_s, self.config = events, method, end_s, config
         self.left, self.begin, self.index = 0.0, 0, 0
         mode = {"density_only": "density", "motion_only": "motion", "adaptive": "combined"}.get(method)
         self.controller = WindowController(config, mode) if mode else None
+        if method in ("budgeted", "budgeted_cadence"):
+            if budget is None:
+                raise ValueError("budgeted policies require an explicit calibrated budget configuration")
+            self.controller = BudgetedController(config, budget, use_cost_model=method == "budgeted")
         self.pending = None
 
     def next_window(self) -> TimeWindow | None:
@@ -50,13 +55,16 @@ class OnlineScheduler:
         self.pending = window
         return window
 
-    def observe(self, window: TimeWindow, speed_px_s: float | None) -> dict | None:
+    def observe(self, window: TimeWindow, speed_px_s: float | None, *, accepted_tracks=0, map_points=0) -> dict | None:
         if window is not self.pending:
             raise ValueError("feedback must correspond to the pending window")
         decision = None
         if self.controller:
-            self.controller.observe(end_s=window.end_s, duration_s=window.end_s - window.start_s,
-                                    event_count=window.event_count, speed_px_s=speed_px_s)
+            observation = dict(end_s=window.end_s, duration_s=window.end_s - window.start_s,
+                               event_count=window.event_count, speed_px_s=speed_px_s)
+            if isinstance(self.controller, BudgetedController):
+                observation.update(accepted_tracks=accepted_tracks, map_points=map_points)
+            self.controller.observe(**observation)
             decision = self.controller.log[-1]
         self.left, self.begin, self.index = window.end_s, window.stop, window.index + 1
         self.pending = None

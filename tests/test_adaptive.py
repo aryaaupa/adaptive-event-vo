@@ -5,6 +5,7 @@ import numpy as np
 
 from adaptive_event_vo.adaptive import ControllerConfig, WindowController
 from adaptive_event_vo.adaptive.policies import METHODS, OnlineScheduler
+from adaptive_event_vo.adaptive.budget_controller import BudgetConfig
 from adaptive_event_vo.datasets import EventStream
 
 
@@ -43,7 +44,7 @@ class AdaptiveTests(unittest.TestCase):
         events = stream([0, 0, .001, .01, .01, .02, .099, .1])
         for method in METHODS:
             with self.subTest(method=method):
-                s = OnlineScheduler(events, method=method, end_s=.1, config=ControllerConfig(target_events=2))
+                s = OnlineScheduler(events, method=method, end_s=.1, config=ControllerConfig(target_events=2), budget=BudgetConfig())
                 indices, references = [], []
                 while (w := s.next_window()) is not None:
                     with self.assertRaises(ValueError): s.next_window()

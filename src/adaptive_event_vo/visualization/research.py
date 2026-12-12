@@ -7,7 +7,7 @@ from pathlib import Path
 import numpy as np
 
 LABELS = {"fixed_10ms": "10 ms", "fixed_25ms": "25 ms", "fixed_50ms": "50 ms", "fixed_count": "count",
-          "density_only": "density", "motion_only": "motion", "adaptive": "adaptive"}
+          "density_only": "density", "motion_only": "motion", "adaptive": "adaptive", "budgeted_cadence": "cadence cap", "budgeted": "cost budget"}
 
 
 def plot_research(directory: str | Path, report: dict) -> None:

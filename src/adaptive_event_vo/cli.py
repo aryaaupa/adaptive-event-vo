@@ -54,6 +54,14 @@ def _parser() -> argparse.ArgumentParser:
     run_vo.add_argument("--output-dir", type=Path, default=Path("outputs/vo"))
     research_validation = commands.add_parser("validate-research", help="check known 3D motion, degeneracy, scale and trajectory metrics")
     research_validation.add_argument("--output-dir", type=Path, default=Path("outputs/research_validation"))
+    audit = commands.add_parser("audit", help="check saved traces, output gaps and shared evaluation support")
+    audit.add_argument("--benchmark-dir", type=Path, required=True)
+    audit.add_argument("--data-dir", type=Path)
+    audit.add_argument("--output-dir", type=Path, default=Path("outputs/audit"))
+    audit.add_argument("--methods", nargs="+")
+    cost = commands.add_parser("fit-cost-model", help="fit a nonnegative processing model from development traces")
+    cost.add_argument("--development-dir", type=Path, default=Path("outputs/development"))
+    cost.add_argument("--output", type=Path, default=Path("results/tables/cost_model_fit.json"))
     for command in (demo, view):
         command.add_argument("--start-ms", type=float, default=0, help="start of four adjacent accumulation windows (default: 0)")
         command.add_argument("--window-ms", type=float, default=100, help="duration of each accumulation window (default: 100)")
@@ -64,6 +72,16 @@ def main(argv: list[str] | None = None) -> int:
     parser = _parser()
     args = parser.parse_args(argv)
     try:
+        if args.command == "audit":
+            from .evaluation.diagnostics import audit_benchmark
+            result = audit_benchmark(args.benchmark_dir, args.output_dir, data_dir=args.data_dir, methods=args.methods)
+            print(f"Trace accounting: {'PASS' if result['valid_accounting'] else 'FAIL'}")
+            return 0 if result["valid_accounting"] else 1
+        if args.command == "fit-cost-model":
+            from .evaluation.cost_model import fit_cost_model
+            result = fit_cost_model(args.development_dir, args.output)
+            print(f"Development timing validation MAE: {result['validation_mae_ms']:.3f} ms; {args.output}")
+            return 0
         if args.command in ("benchmark", "adaptive-study"):
             from .evaluation.benchmark import run_benchmark
             run_benchmark(args.protocol, args.data_dir, args.output_dir, split="development" if args.command == "adaptive-study" else args.split)
